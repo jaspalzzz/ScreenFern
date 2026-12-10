@@ -1,0 +1,33 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { RecordingManifest } from "@/lib/storage/manifest";
+import { formatTime } from "./format";
+
+/** Shown straight after a recording ends well. */
+export function SuccessBanner({ manifest, detail }: { manifest: RecordingManifest; detail: string | null }) {
+  const banner = useRef<HTMLDivElement>(null);
+  // People often stop from another tab, so the tab itself says so too.
+  useEffect(() => {
+    banner.current?.focus({ preventScroll: true });
+    const before = document.title;
+    document.title = "✓ Recording saved · ScreenFern";
+    return () => {
+      document.title = before;
+    };
+  }, []);
+
+  return (
+    <div ref={banner} tabIndex={-1} className="outline-none rise-in on-fern mb-6 flex items-center gap-4 bg-fern px-5 py-3 text-white">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-10 shrink-0" fill="none" stroke="currentColor" strokeWidth="3">
+        <path className="draw-in" pathLength="1" d="M4 13l5 5L20 6" />
+      </svg>
+      <p className="leading-snug">
+        <strong className="block text-xl">
+          Recording saved{manifest.durationMs !== undefined && ` · ${formatTime(manifest.durationMs / 1000)}`}
+        </strong>
+        {detail && `${detail} `}It&apos;s in your list of recordings. Download the MP4 to keep it as a file.
+      </p>
+    </div>
+  );
+}
