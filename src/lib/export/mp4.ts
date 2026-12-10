@@ -7,11 +7,15 @@ import {
   Output,
   StreamTarget,
   VideoSampleSink,
+  registerDecoder,
   type ConversionVideoOptions,
   type VideoSample,
 } from "mediabunny";
 import { NO_TRIM, isTrimmed, type Trim } from "./trim";
+import { OpusDecoder } from "./opus-decoder";
 import { CAMERA_BORDERS, coverCrop, placeCamera, type CameraLook } from "./camera-look";
+
+registerDecoder(OpusDecoder);
 
 /**
  * A little above what is recorded, so joining the camera costs no visible quality. Stating any bitrate also matters for

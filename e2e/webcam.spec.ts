@@ -270,3 +270,29 @@ test("says the camera stopped when it is unplugged before recording", async ({ p
   await expect(button(page, "Start recording")).toBeEnabled();
   await expect(page.getByText("Your camera stopped.")).toBeHidden();
 });
+
+test("sound lost while the computer is busy does not put the rest out of step", async ({ page, browser }) => {
+  await turnOn(page);
+  await record(page, 4);
+  const cdp = await browser.newBrowserCDPSession();
+  const { processInfo } = await cdp.send("SystemInfo.getProcessInfo");
+  const audio = processInfo.find(({ type }) => type.includes("AudioService"))!.id;
+  process.kill(audio, "SIGSTOP");
+  await page.waitForTimeout(2000).finally(() => process.kill(audio, "SIGCONT"));
+  await page.waitForTimeout(4000);
+  await button(page, "Stop and save").click();
+  const link = page.getByRole("link", { name: /Download MP4/ });
+  await expect(link).toBeVisible({ timeout: 30_000 });
+  const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  const file = await download.path();
+  const lastTime = (stream: string) =>
+    Math.max(
+      ...execFileSync("ffprobe", ["-v", "error", "-select_streams", stream, "-show_entries", "packet=pts_time", "-of", "csv=p=0", file])
+        .toString()
+        .split("\n")
+        .map(Number.parseFloat)
+        .filter(Number.isFinite),
+    );
+  expect(lastTime("v")).toBeGreaterThan(8);
+  expect(Math.abs(lastTime("a") - lastTime("v"))).toBeLessThan(0.2);
+});

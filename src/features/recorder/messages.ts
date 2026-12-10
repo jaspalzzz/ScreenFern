@@ -22,7 +22,7 @@ export const PROBLEM_TEXT: Record<Problem, string> = {
   unknown: "Recording couldn't start. Reload the page and try again.",
   "share-ended": "You stopped sharing, so the recording ended.",
   "webcam-unplugged": "Your camera stopped. Check that it's connected, then turn it on again.",
-  "storage-full": "Your browser ran out of space, so the recording stopped. Everything saved up to that point is here.",
+  "storage-full": "Your browser ran out of space, so the recording stopped. Everything saved up to that point is here. Private windows have much less room than normal ones.",
   "storage-failed": "Your browser stopped saving, so the recording ended. Everything saved up to that point is here.",
   "recorder-stopped": "Your browser stopped recording. Everything saved up to that point is here.",
 };

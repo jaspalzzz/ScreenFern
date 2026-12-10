@@ -2,14 +2,19 @@
 // Usage: BASE_URL=... node e2e/long.mjs <minutes>
 import { chromium } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 process.title = "screenfern-long-test";
 const minutes = Number(process.argv[2] ?? 30);
 const say = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a);
-const b = await chromium.launch({ channel: "chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
-const p = await b.newPage({ viewport: { width: 1366, height: 640 } });
+// A normal profile: the private windows Playwright opens by default only hold about 500 MB.
+const profile = mkdtempSync(join(tmpdir(), "screenfern-long-"));
+const b = await chromium.launchPersistentContext(profile, { viewport: { width: 1366, height: 640 }, channel: "chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
+const p = await b.newPage();
 p.on("pageerror", (e) => say("PAGE ERROR", e.message));
 p.on("console", (m) => ["error", "warning"].includes(m.type()) && say("CONSOLE", m.text()));
-const cdp = await b.newBrowserCDPSession();
+const cdp = await b.browser().newBrowserCDPSession();
 /** Memory of each Chrome process this test started, in MB. */
 const memory = async () => {
   const { processInfo } = await cdp.send("SystemInfo.getProcessInfo");
@@ -29,7 +34,7 @@ say(`recording for ${minutes} minutes`);
 for (let next = 0; next < minutes; next += 5) {
   const wait = began + Math.min(next + 5, minutes) * 60000 - Date.now();
   await p.waitForTimeout(Math.max(0, wait));
-  if (!(await p.getByRole("timer").isVisible())) { say("RECORDING ENDED EARLY", await p.locator("main").innerText()); break; }
+  if (!(await p.getByRole("timer").isVisible())) { say("RECORDING ENDED EARLY", await p.locator("main").innerText()); process.exit(1); }
   say(await p.getByRole("timer").textContent(), await p.getByText(/^Saved to this/).textContent(), await memory());
 }
 const recorded = (Date.now() - began) / 1000;
@@ -64,4 +69,5 @@ for (const s of ["v", "a"]) {
 }
 try { execFileSync("ffmpeg", ["-v", "error", "-i", file, "-f", "null", "-"], { stdio: ["ignore", "ignore", "pipe"] }); say("plays from start to finish"); } catch (e) { say("DAMAGED", String(e.stderr).slice(0, 500)); }
 await b.close();
+rmSync(profile, { recursive: true, force: true });
 say("DONE");
