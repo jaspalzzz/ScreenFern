@@ -2,7 +2,7 @@ import type { CapturedSources } from "@/lib/capture/session";
 import { CaptureError, type CaptureProblem } from "@/lib/capture/errors";
 import { StorageWriteError } from "@/lib/storage/writer";
 
-export type Problem = CaptureProblem | "share-ended" | "storage-full" | "storage-failed" | "recorder-stopped";
+export type Problem = CaptureProblem | "share-ended" | "webcam-unplugged" | "storage-full" | "storage-failed" | "recorder-stopped";
 
 export const PROBLEM_TEXT: Record<Problem, string> = {
   "not-shared":
@@ -16,8 +16,12 @@ export const PROBLEM_TEXT: Record<Problem, string> = {
     "Your browser couldn't get the computer's sound. Share a single tab instead, or turn off Computer sound, then start again.",
   "cannot-record": "This browser can't record video. Try the latest Chrome or Firefox on a computer.",
   "no-picture": "No picture came from what you shared. If it was a minimised window, open it, then start again.",
+  "webcam-blocked": "Your browser is blocking the camera. Allow it in the address bar or your browser's settings, then try again.",
+  "webcam-missing": "No camera was found. Connect one, then try again.",
+  "webcam-stopped": "Your camera stopped, so the recording ended.",
   unknown: "Recording couldn't start. Reload the page and try again.",
   "share-ended": "You stopped sharing, so the recording ended.",
+  "webcam-unplugged": "Your camera stopped. Check that it's connected, then turn it on again.",
   "storage-full": "Your browser ran out of space, so the recording stopped. Everything saved up to that point is here.",
   "storage-failed": "Your browser stopped saving, so the recording ended. Everything saved up to that point is here.",
   "recorder-stopped": "Your browser stopped recording. Everything saved up to that point is here.",

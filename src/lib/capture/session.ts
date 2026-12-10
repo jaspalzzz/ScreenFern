@@ -2,13 +2,18 @@ import { holdRecording } from "../storage/lock";
 import { MANIFEST_FILE, RECORDINGS_DIR, type RecordingManifest, type SourceKind } from "../storage/manifest";
 import { deleteRecording } from "../storage/recordings";
 import { StorageWriter } from "../storage/writer";
-import { CaptureError, fromDeviceError, fromScreenError } from "./errors";
+import { CaptureError, type CaptureProblem, fromDeviceError, fromScreenError } from "./errors";
 import { extensionFor, pickVideoFormat } from "./formats";
+import { readLevel } from "./level-meter";
 import { Stopwatch } from "./stopwatch";
+import { stopTracks } from "./tracks";
+import type { Webcam } from "./webcam";
 
 const PIECE_MS = 1000;
 const SCREEN_BITRATE = 5_000_000;
 const CAMERA_BITRATE = 1_500_000;
+/** A camera recorded by itself fills the picture, so it gets more than a camera in a corner. */
+const WEBCAM_BITRATE = 3_000_000;
 const SOUND_BITRATE = 128_000;
 /** Larger pictures are scaled down by the browser; above this, export is too slow on ordinary laptops. */
 const MAX_WIDTH = 1920;
@@ -27,8 +32,8 @@ export interface SessionOptions {
 export interface SessionEvents {
   /** Bytes confirmed on disk, across all sources. */
   onSaved?: (totalBytes: number) => void;
-  /** The person ended sharing from the browser's own bar. */
-  onShareEnded?: () => void;
+  /** The main picture ended: sharing was stopped from the browser's own bar, or the only camera went away. */
+  onPictureEnded?: () => void;
   /** A sound source or the camera stopped while the screen carries on. */
   onSourceLost?: (source: keyof CapturedSources) => void;
   onError?: (error: Error) => void;
@@ -73,22 +78,24 @@ export class RecordingSession {
   private failed = false;
 
   private constructor(
-    readonly screen: MediaStream,
+    /** The main picture: a shared screen, or a camera recorded by itself. */
+    readonly picture: MediaStream,
+    private readonly pictureIs: "screen" | "camera",
     private readonly microphone: MediaStream | null,
     readonly camera: MediaStream | null,
     private readonly mimeType: string | undefined,
     private readonly events: SessionEvents,
   ) {
     this.captured = {
-      computerSound: screen.getAudioTracks().length > 0,
+      computerSound: picture.getAudioTracks().length > 0,
       microphone: microphone !== null,
-      camera: camera !== null,
+      camera: camera !== null || pictureIs === "camera",
     };
     this.manifest = { version: 1, id: this.id, createdAt: new Date().toISOString(), status: "recording", sources: [] };
-    screen.getVideoTracks()[0]?.addEventListener("ended", () => this.events.onShareEnded?.());
+    picture.getVideoTracks()[0]?.addEventListener("ended", () => this.events.onPictureEnded?.());
     const watchFor = (track: MediaStreamTrack | undefined, source: keyof CapturedSources) =>
       track?.addEventListener("ended", () => this.events.onSourceLost?.(source));
-    watchFor(screen.getAudioTracks()[0], "computerSound");
+    watchFor(picture.getAudioTracks()[0], "computerSound");
     watchFor(microphone?.getAudioTracks()[0], "microphone");
     watchFor(camera?.getVideoTracks()[0], "camera");
   }
@@ -106,11 +113,16 @@ export class RecordingSession {
       const camera = options.camera ? keep(await openDevice("camera")) : null;
       // Sharing can be ended while the device prompts are still open.
       if (screen.getVideoTracks()[0]?.readyState !== "live") throw new CaptureError("not-shared");
-      return new RecordingSession(screen, microphone, camera, options.mimeType, events);
+      return new RecordingSession(screen, "screen", microphone, camera, options.mimeType, events);
     } catch (error) {
       opened.forEach(stopTracks);
       throw error;
     }
+  }
+
+  /** A recording of a camera that is already open. The session closes it when it ends. */
+  static fromWebcam({ picture, microphone }: Webcam, events: SessionEvents = {}): RecordingSession {
+    return new RecordingSession(picture, "camera", microphone, null, undefined, events);
   }
 
   get elapsedMs(): number {
@@ -120,19 +132,19 @@ export class RecordingSession {
   /** How loud the microphone is right now, 0 to 1, or null when it is off or cannot be measured. */
   get microphoneLevel(): number | null {
     if (!this.micMeter) return null;
-    const samples = new Float32Array(this.micMeter.fftSize);
-    this.micMeter.getFloatTimeDomainData(samples);
-    return Math.min(1, samples.reduce((peak, s) => Math.max(peak, Math.abs(s)), 0));
+    return readLevel(this.micMeter);
   }
 
   async record(): Promise<void> {
     try {
-      // Sharing can end during the countdown.
-      if (this.screen.getVideoTracks()[0]?.readyState !== "live") throw new CaptureError("not-shared");
+      // It can end during the countdown.
+      if (this.picture.getVideoTracks()[0]?.readyState !== "live") {
+        throw new CaptureError(this.pictureIs === "screen" ? "not-shared" : "webcam-stopped");
+      }
       this.releaseLock = await holdRecording(this.id);
       const sound = await this.joinSound();
-      const picture = this.screen.getVideoTracks();
-      this.addRecorder("screen", new MediaStream(sound ? [...picture, sound] : picture), SCREEN_BITRATE);
+      const picture = this.picture.getVideoTracks();
+      this.addRecorder("screen", new MediaStream(sound ? [...picture, sound] : picture), this.pictureIs === "screen" ? SCREEN_BITRATE : WEBCAM_BITRATE);
       if (this.camera) this.addRecorder("camera", this.camera, CAMERA_BITRATE);
       // Written first, so a crash in the very first second still leaves something to find.
       await this.saveManifest();
@@ -195,7 +207,7 @@ export class RecordingSession {
   /** A recorder takes one sound track, so microphone and computer sound are mixed into one. */
   private async joinSound(): Promise<MediaStreamTrack | null> {
     const mic = this.microphone?.getAudioTracks()[0];
-    const computer = this.screen.getAudioTracks()[0];
+    const computer = this.picture.getAudioTracks()[0];
     if (!mic) return computer ?? null;
 
     const context = new AudioContext();
@@ -256,7 +268,7 @@ export class RecordingSession {
         }),
     );
     for (const { recorder } of this.recorders) recorder.start(PIECE_MS);
-    await Promise.race([Promise.all(started), noPicture()]);
+    await Promise.race([Promise.all(started), noPicture(this.pictureIs === "screen" ? "no-picture" : "webcam-stopped")]);
     this.watch.start();
   }
 
@@ -285,7 +297,7 @@ export class RecordingSession {
   }
 
   private async release() {
-    for (const stream of [this.screen, this.microphone, this.camera]) if (stream) stopTracks(stream);
+    for (const stream of [this.picture, this.microphone, this.camera]) if (stream) stopTracks(stream);
     await this.audioContext?.close();
     this.audioContext = null;
     this.micMeter = null;
@@ -295,10 +307,8 @@ export class RecordingSession {
 }
 
 /** A minimised window sends no picture, and a recorder with no picture never starts. */
-const noPicture = () =>
-  new Promise<never>((_, reject) => setTimeout(() => reject(new CaptureError("no-picture")), START_TIMEOUT_MS));
-
-const stopTracks = (stream: MediaStream) => stream.getTracks().forEach((track) => track.stop());
+const noPicture = (problem: CaptureProblem) =>
+  new Promise<never>((_, reject) => setTimeout(() => reject(new CaptureError(problem)), START_TIMEOUT_MS));
 
 async function openScreen(sound: boolean): Promise<MediaStream> {
   const options: DisplayMediaStreamOptions & { controller?: CaptureController } = {

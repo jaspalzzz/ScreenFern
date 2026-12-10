@@ -536,7 +536,7 @@ test("a failed trimmed MP4 warns that the originals are not trimmed", async ({ p
   });
   await page.getByRole("button", { name: "Download trimmed MP4" }).click();
   await expect(page.getByText("These originals still include the parts you cut.")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByRole("link", { name: "Download untrimmed screen video" })).toHaveAttribute("download", /untrimmed/);
+  await expect(page.getByRole("link", { name: "Download untrimmed video" })).toHaveAttribute("download", /untrimmed/);
 });
 
 test("plays a recording whose length cannot be found", async ({ page }) => {

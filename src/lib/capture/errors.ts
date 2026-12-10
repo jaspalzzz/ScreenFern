@@ -8,6 +8,9 @@ export type CaptureProblem =
   | "sound-unavailable"
   | "cannot-record"
   | "no-picture"
+  | "webcam-blocked"
+  | "webcam-missing"
+  | "webcam-stopped"
   | "unknown";
 
 export class CaptureError extends Error {
@@ -42,4 +45,12 @@ export function fromDeviceError(error: unknown, device: "microphone" | "camera")
     default:
       return new CaptureError("unknown", { cause: error });
   }
+}
+
+/** For a camera recorded by itself, where the advice cannot be to turn the camera off. */
+export function fromWebcamError(error: unknown): CaptureError {
+  const { problem } = fromDeviceError(error, "camera");
+  if (problem === "camera-blocked") return new CaptureError("webcam-blocked", { cause: error });
+  if (problem === "camera-missing") return new CaptureError("webcam-missing", { cause: error });
+  return new CaptureError(problem, { cause: error });
 }

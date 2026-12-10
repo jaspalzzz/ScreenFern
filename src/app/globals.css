@@ -19,6 +19,10 @@
     color: var(--color-ink);
   }
 
+  p {
+    text-wrap: pretty;
+  }
+
   button:not(:disabled),
   label:has(input:not(:disabled)) {
     cursor: pointer;

@@ -1,13 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RecordingSession, type CapturedSources, type SessionOptions } from "@/lib/capture/session";
+import type { CapturedSources, RecordingSession, SessionEvents } from "@/lib/capture/session";
 import type { RecordingManifest } from "@/lib/storage/manifest";
 import { keepSaved } from "@/lib/storage/recordings";
 import { StorageWriteError } from "@/lib/storage/writer";
 import { problemFrom, type Problem } from "./messages";
+import { useWakeLock } from "./useWakeLock";
 
 const COUNTDOWN_SECONDS = 3;
+
+export interface StartRequest {
+  prepare: (events: SessionEvents) => Promise<RecordingSession>;
+  /** Ask before going on if the computer's sound turns out not to be there. */
+  wantsComputerSound?: boolean;
+  /** What to say if the picture ends by itself. */
+  pictureEnded: Problem;
+}
 
 export type RecorderPhase =
   | { name: "idle"; problem: Problem | null }
@@ -21,6 +30,9 @@ export type RecorderPhase =
   | { name: "finishing"; session: RecordingSession }
   /** `isNew` right after recording, until another recording is opened. */
   | { name: "review"; manifest: RecordingManifest; isNew: boolean; problem: Problem | null; downloadNow: boolean };
+
+/** The names of the phases before anything is recorded. */
+export const BEFORE_RECORDING: readonly string[] = ["idle", "choosing", "no-sound", "countdown", "starting"];
 
 /** Runs the recorder from Start to a finished recording. */
 export function useRecorder() {
@@ -60,7 +72,7 @@ export function useRecorder() {
   }, []);
 
   const start = useCallback(
-    async (options: SessionOptions) => {
+    async ({ prepare, wantsComputerSound = false, pictureEnded }: StartRequest) => {
       setSavedBytes(0);
       setLost([]);
       early.current = null;
@@ -71,16 +83,16 @@ export function useRecorder() {
         if (!session) return;
         if (name === "starting") early.current = problem;
         else if (name === "live") void finish(session, problem);
-        else if (name === "no-sound" || name === "countdown") void cancel(session, "not-shared");
+        else if (name === "no-sound" || name === "countdown") void cancel(session, pictureEnded === "share-ended" ? "not-shared" : pictureEnded);
       };
       try {
-        session = await RecordingSession.prepare(options, {
+        session = await prepare({
           onSaved: setSavedBytes,
           onSourceLost: (source) => setLost((list) => [...list, source]),
-          onShareEnded: () => end("share-ended"),
+          onPictureEnded: () => end(pictureEnded),
           onError: (error) => end(error instanceof StorageWriteError ? problemFrom(error) : "recorder-stopped"),
         });
-        const missingSound = options.computerSound && !session.captured.computerSound;
+        const missingSound = wantsComputerSound && !session.captured.computerSound;
         setPhase(
           missingSound ? { name: "no-sound", session } : { name: "countdown", session, seconds: COUNTDOWN_SECONDS },
         );
@@ -120,6 +132,8 @@ export function useRecorder() {
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [recording]);
+
+  useWakeLock(phase.name === "live" && !phase.paused);
 
   const review = useCallback((manifest: RecordingManifest, { downloadNow = false } = {}) => {
     setLost([]);

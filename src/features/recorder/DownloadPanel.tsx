@@ -131,12 +131,12 @@ function Progress({ fraction, onCancel }: { fraction: number; onCancel: (() => v
 function OriginalLink({ named, manifest, source, untrimmed }: { named: Pick<RecordingManifest, "name" | "createdAt">; manifest: RecordingManifest; source: RecordedSource; untrimmed: boolean }) {
   const url = useSourceUrl(manifest.id, source.fileName);
   if (!url) return null;
-  if (url === UNREADABLE) return <p>The {source.kind} video couldn&apos;t be read.</p>;
+  if (url === UNREADABLE) return <p>The {source.kind === "camera" ? "camera" : "original"} video couldn&apos;t be read.</p>;
   const extension = source.fileName.split(".").pop() ?? "webm";
   const name = [untrimmed && "untrimmed", source.kind === "camera" && "camera", extension].filter(Boolean).join(".");
   return (
     <a className="button-solid mt-2 block bg-white text-ink" href={url} download={fileNameFor(named, name)}>
-      Download {untrimmed && "untrimmed "}{source.kind === "camera" ? "camera" : "screen"} video
+      Download {untrimmed && "untrimmed "}{manifest.sources.length > 1 && (source.kind === "camera" ? "camera " : "screen ")}video
     </a>
   );
 }

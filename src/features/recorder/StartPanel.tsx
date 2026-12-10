@@ -3,19 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { SessionOptions } from "@/lib/capture/session";
 import type { CameraLook } from "@/lib/export/camera-look";
-import { freeSpace } from "@/lib/storage/recordings";
 import { ShapePicker } from "./CameraOptions";
-import { formatBytes } from "./format";
+import { LowSpace } from "./LowSpace";
 import { PROBLEM_TEXT } from "./messages";
 import { Notice } from "./Notice";
 import type { useRecorder } from "./useRecorder";
 import type { useSources } from "./useSources";
 import { RecordingPicture } from "./RecordingPicture";
-
-/** Making the MP4 needs as much room again as the recording, so only half the free space can hold a recording. */
-const SHARE_FOR_RECORDING = 0.5;
-/** Below this, warn before recording: about 25 minutes at the usual quality. */
-const LOW_SPACE_BYTES = 1e9;
 
 const CHOOSE = "Choose what to share in your browser's window";
 
@@ -27,6 +21,7 @@ const SOURCES = [
 
 interface StartPanelProps {
   recorder: ReturnType<typeof useRecorder>;
+  onStart: () => void;
   sources: ReturnType<typeof useSources>;
   /** Changes whenever a saved recording is deleted. */
   savedChanges: number;
@@ -34,23 +29,10 @@ interface StartPanelProps {
   onLookChange: (look: CameraLook) => void;
 }
 
-export function StartPanel({ recorder, sources, savedChanges, look, onLookChange }: StartPanelProps) {
+export function StartPanel({ recorder, onStart, sources, savedChanges, look, onLookChange }: StartPanelProps) {
   const { phase } = recorder;
   const { support, options } = sources;
   const [changing, setChanging] = useState(false);
-  const [space, setSpace] = useState<number | null>(null);
-
-  const canSave = support?.storage === true;
-  useEffect(() => {
-    if (!canSave) return;
-    let current = true;
-    freeSpace()
-      .then((free) => current && setSpace(free === null ? null : free * SHARE_FOR_RECORDING))
-      .catch((error: unknown) => console.warn("Could not measure the free space", error));
-    return () => {
-      current = false;
-    };
-  }, [canSave, savedChanges]);
 
   // Cancelling removes the button that had focus, so hand it back to Start.
   const startButton = useRef<HTMLButtonElement>(null);
@@ -81,7 +63,7 @@ export function StartPanel({ recorder, sources, savedChanges, look, onLookChange
             <div className="mt-5 flex flex-wrap gap-2.5">
               <button type="button" autoFocus className="button-solid bg-white text-ink" onClick={() => {
                 recorder.cancel();
-                void recorder.start(options);
+                onStart();
               }}>
                 Choose again
               </button>
@@ -109,7 +91,7 @@ export function StartPanel({ recorder, sources, savedChanges, look, onLookChange
               type="button"
               disabled={!idle}
               className="button-solid flex min-h-[124px] w-full items-center justify-center gap-5 bg-white text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] text-ink disabled:opacity-70 max-sm:min-h-[92px] lg:min-h-[164px] short:min-h-[84px]"
-              onClick={() => void recorder.start(options)}
+              onClick={onStart}
             >
               <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-record ring-8 ring-record/15" />
               Start recording
@@ -164,9 +146,7 @@ export function StartPanel({ recorder, sources, savedChanges, look, onLookChange
             )}
           </>
         )}
-        {space !== null && space < LOW_SPACE_BYTES && (
-          <p className="text-sm">Space is low: your browser has room for a recording of about {formatBytes(space)}. Deleting saved recordings makes more.</p>
-        )}
+        {support && <LowSpace changes={savedChanges} />}
         </div>
         <RecordingPicture />
       </div>
@@ -186,6 +166,7 @@ function NotThisDevice() {
       <h2 className="text-xl font-bold">Recording needs a computer</h2>
       <p className="mt-2 mb-4 text-[15px] leading-normal">
         The browser on this device can&apos;t record the screen. Open ScreenFern on a laptop or desktop.
+        You can still <a className="font-semibold underline underline-offset-4" href="/webcam-recorder/">record your camera</a> here.
       </p>
       <button type="button" className="button-solid w-full bg-white text-ink" onClick={copy}>
         {copied === "yes" ? "Link copied" : "Copy the link"}

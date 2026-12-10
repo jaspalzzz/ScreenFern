@@ -23,10 +23,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={archivo.variable}>
       <body className="font-sans">
         <header className="page-width">
-          <p className="border-b-2 border-ink py-4 text-[22px] font-extrabold uppercase [font-stretch:75%] short:py-2">
-            {/* A full page load, so that it always leads to the start screen. */}
-            <a href="/">ScreenFern</a>
-          </p>
+          <div className="flex items-center justify-between gap-4 border-b-2 border-ink py-4 short:py-2">
+            {/* Full page loads, so that they always lead to a start screen. */}
+            <p className="text-[22px] leading-tight font-extrabold uppercase [font-stretch:75%]">
+              <a href="/">ScreenFern</a>
+            </p>
+            <nav aria-label="Tools" className="text-[15px] font-semibold">
+              <a className="-my-3 block py-3 hover:underline hover:underline-offset-4" href="/webcam-recorder/">
+                Webcam recorder
+              </a>
+            </nav>
+          </div>
         </header>
         {children}
       </body>

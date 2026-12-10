@@ -26,7 +26,7 @@ function createLab(flash: (on: boolean) => void) {
       session = await RecordingSession.prepare(options, {
         onSaved: (bytes) => (state.savedBytes = bytes),
         onError: (error) => state.errors.push(`${error.name}: ${error.message}`),
-        onShareEnded: () => state.errors.push("share ended"),
+        onPictureEnded: () => state.errors.push("share ended"),
       });
       await session.record();
       return { id: session.id, captured: session.captured };
