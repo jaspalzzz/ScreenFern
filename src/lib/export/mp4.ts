@@ -10,6 +10,7 @@ import {
   type ConversionVideoOptions,
   type VideoSample,
 } from "mediabunny";
+import { NO_TRIM, isTrimmed, type Trim } from "./trim";
 import { CAMERA_BORDERS, coverCrop, placeCamera, type CameraLook } from "./camera-look";
 
 /**
@@ -28,18 +29,23 @@ export interface CameraOverlay {
 export interface Mp4Job {
   screen: Blob;
   camera?: CameraOverlay;
+  trim?: Trim;
   destination: FileSystemFileHandle;
   onProgress?: (fraction: number) => void;
 }
 
 /** Writes an H.264/AAC MP4. Video that is already H.264 is copied, not re-encoded, unless the camera is drawn on it. */
-export async function exportMp4({ screen, camera, destination, onProgress }: Mp4Job): Promise<void> {
+export async function exportMp4({ screen, camera, trim = NO_TRIM, destination, onProgress }: Mp4Job): Promise<void> {
   using input = new Input({ source: new BlobSource(screen), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
   if (!track) throw new Error("The recording has no picture");
 
-  const overlay = camera ? await CameraDrawer.open(camera) : null;
-  const video: ConversionVideoOptions = { codec: "avc", bitrate: VIDEO_BITRATE };
+  const overlay = camera ? await CameraDrawer.open(camera, trim.start) : null;
+  // A copy can only begin at certain frames, so it would hide what was trimmed off inside the file. Making the video
+  // again leaves nothing of it behind.
+  const remake = overlay !== null || trim.start > 0 || (await track.getCodec()) !== "avc";
+  // Even naming a bitrate makes Mediabunny give up copying.
+  const video: ConversionVideoOptions = remake ? { codec: "avc", bitrate: VIDEO_BITRATE, forceTranscode: true } : { codec: "avc" };
   if (overlay) video.process = (sample) => overlay.draw(sample);
 
   const output = new Output({
@@ -47,7 +53,15 @@ export async function exportMp4({ screen, camera, destination, onProgress }: Mp4
     target: new StreamTarget(await destination.createWritable(), { chunked: true }),
   });
   try {
-    const conversion = await Conversion.init({ input, output, video, audio: { codec: "aac" }, showWarnings: false });
+    const conversion = await Conversion.init({
+      input,
+      output,
+      video,
+      audio: { codec: "aac" },
+      trim: isTrimmed(trim) ? { start: trim.start, end: trim.end ?? undefined } : undefined,
+      copy: { boundaryPolicy: "shrink" },
+      showWarnings: false,
+    });
     const lost = conversion.discardedTracks.map((d) => `${d.track.type}: ${d.reason}`);
     if (!conversion.isValid || lost.length > 0) throw new Error(`This browser cannot make the MP4 (${lost.join(", ")})`);
     conversion.onProgress = (fraction) => onProgress?.(fraction);
@@ -70,13 +84,16 @@ class CameraDrawer {
     private readonly input: Input,
     private readonly frames: AsyncGenerator<VideoSample, void, unknown>,
     private readonly overlay: CameraOverlay,
+    /** Where in the recording the MP4 begins. */
+    private readonly startSeconds: number,
   ) {}
 
-  static async open(overlay: CameraOverlay): Promise<CameraDrawer> {
+  static async open(overlay: CameraOverlay, startSeconds: number): Promise<CameraDrawer> {
     const input = new Input({ source: new BlobSource(overlay.file), formats: ALL_FORMATS });
     const track = await input.getPrimaryVideoTrack();
     if (!track) throw new Error("The camera recording has no picture");
-    return new CameraDrawer(input, new VideoSampleSink(track).samples(), overlay);
+    const from = Math.max(0, startSeconds - overlay.delaySeconds);
+    return new CameraDrawer(input, new VideoSampleSink(track).samples(from), overlay, startSeconds);
   }
 
   async draw(sample: VideoSample): Promise<OffscreenCanvas> {
@@ -92,7 +109,7 @@ class CameraDrawer {
     context.fillRect(0, 0, this.canvas.width, this.canvas.height);
     sample.draw(context, (this.canvas.width - w) / 2, (this.canvas.height - h) / 2, w, h);
 
-    const face = await this.frameAt(sample.timestamp - this.overlay.delaySeconds);
+    const face = await this.frameAt(sample.timestamp + this.startSeconds - this.overlay.delaySeconds);
     if (face) {
       const { look } = this.overlay;
       const box = placeCamera(look, this.canvas.width, this.canvas.height);

@@ -1,12 +1,14 @@
 /// <reference lib="webworker" />
 import { supportsAac } from "../capture/support";
 import type { CameraOverlay } from "./mp4";
+import type { Trim } from "./trim";
 
 declare const self: DedicatedWorkerGlobalScope;
 
 export interface ExportRequest {
   screen: Blob;
   camera?: CameraOverlay;
+  trim?: Trim;
   destination: FileSystemFileHandle;
 }
 

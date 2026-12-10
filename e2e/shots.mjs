@@ -10,6 +10,7 @@ for (const [name, width, height] of [["laptop", 1366, 640], ["wide", 1440, 900],
   await p.addStyleTag({ content: "nextjs-portal{display:none}" });
   const shot = (s, fullPage = false) => p.screenshot({ path: `${out}/${name}-${s}.png`, fullPage });
   await shot("1-home", true); 
+  await p.getByRole("button", { name: /^Change/ }).click();
   if (!(await p.getByLabel("Camera", { exact: true }).isChecked())) await p.getByLabel("Camera", { exact: true }).check();
   await shot("1b-camera");
   await p.getByRole("button", { name: "Start recording" }).click();
@@ -18,7 +19,9 @@ for (const [name, width, height] of [["laptop", 1366, 640], ["wide", 1440, 900],
   await p.waitForTimeout(9000); await shot("3-live", true);
   await p.getByRole("button", { name: "Stop and save" }).click();
   await p.getByText(/^Recording saved/).waitFor(); await p.waitForTimeout(2500); await shot("4-review", true);
-  await p.getByRole("button", { name: "Download MP4" }).click();
+  for (let i = 0; i < 2; i++) { await p.getByRole("slider", { name: "Trim the start" }).press("Shift+ArrowRight"); await p.getByRole("slider", { name: "Trim the end" }).press("Shift+ArrowLeft"); }
+  await p.waitForTimeout(400); await shot("4b-trim");
+  await p.getByRole("button", { name: /^Download/ }).click();
   await p.getByRole("link", { name: /Download again/ }).waitFor({ timeout: 40000 }); await p.waitForTimeout(800); await shot("5-ready", true);
   await p.getByRole("button", { name: "New recording" }).click(); await p.waitForTimeout(1500); await shot("6-saved", true);
   await c.close();

@@ -3,6 +3,7 @@
 @theme {
   --color-ink: #0e0e0e;
   --color-fern: #1f7a4d;
+  --color-record: #d3222a;
   --color-muted: #4a4a4a;
   --color-rule: #d0d0ca;
   --color-surface: #f2f2ef;
@@ -95,6 +96,20 @@
   animation: pulse 1.6s ease-in-out infinite;
 }
 
+/* The sample recording's bar filling, one piece at a time. Full from then on. */
+@utility strip-fill {
+  animation: strip-fill 18s -13.5s steps(30);
+}
+
+@keyframes strip-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -121,5 +136,27 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The player's time bar: only its thin playhead shows, over a bar drawn behind it. */
+@utility timeline {
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 4px;
+    height: 48px;
+    background: #fff;
+  }
+
+  &::-moz-range-thumb {
+    width: 4px;
+    height: 48px;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
   }
 }

@@ -4,19 +4,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 const SAVE_DELAY_MS = 300;
 
-/** A choice remembered in this browser between visits. `read` checks what was stored; null means start fresh. */
+/** A choice remembered in this browser between visits. `initial` and `read` must not change between renders. */
 export function useStored<T>(key: string, initial: T, read: (value: unknown) => T | null): [T, (value: T) => void] {
   const [value, setValue] = useState(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
+    let stored: T | null = null;
     try {
-      const stored = read(JSON.parse(localStorage.getItem(key) ?? "null"));
-      if (stored !== null) setValue(stored);
+      stored = read(JSON.parse(localStorage.getItem(key) ?? "null"));
     } catch (error) {
       console.warn(`Could not read ${key}`, error);
     }
-  }, [key, read]);
+    setValue(stored ?? initial);
+  }, [initial, key, read]);
 
   const change = useCallback(
     (next: T) => {
@@ -33,4 +34,12 @@ export function useStored<T>(key: string, initial: T, read: (value: unknown) => 
     [key],
   );
   return [value, change];
+}
+
+export function forgetStored(key: string) {
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    console.warn(`Could not forget ${key}`, error);
+  }
 }

@@ -1,3 +1,5 @@
+import type { RecordingManifest } from "@/lib/storage/manifest";
+
 /** 64 → "01:04"; from an hour on, "1:01:04". */
 export function formatTime(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -5,6 +7,12 @@ export function formatTime(totalSeconds: number): string {
   const hours = Math.floor(s / 3600);
   const rest = `${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
   return hours > 0 ? `${hours}:${rest}` : rest;
+}
+
+/** 4.25 → "00:04.2": to the tenth of a second, for trimming. */
+export function formatExact(totalSeconds: number): string {
+  const tenths = Math.floor(Math.max(0, totalSeconds) * 10 + 1e-6);
+  return `${formatTime(tenths / 10)}.${tenths % 10}`;
 }
 
 export function formatBytes(bytes: number): string {
@@ -19,9 +27,14 @@ export function formatDate(iso: string): string {
   return date.toLocaleString("en-US", { month: "short", day: "numeric", year: thisYear ? undefined : "numeric", hour: "numeric", minute: "2-digit" });
 }
 
-/** A name that is safe on every system and sorts by date, in the person's own time zone. */
-export function fileNameFor(iso: string, extension: string): string {
-  const d = new Date(iso);
+/** What a recording is called on the page. */
+export const nameOf = ({ name, createdAt }: Pick<RecordingManifest, "name" | "createdAt">) => name ?? formatDate(createdAt);
+
+/** A file name that is safe on every system: the recording's own name, or its date so that files sort in order. */
+export function fileNameFor({ name, createdAt }: Pick<RecordingManifest, "name" | "createdAt">, extension: string): string {
+  const safe = name?.replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").replace(/^[.\s]+|[.\s]+$/g, "");
+  if (safe) return `${safe}.${extension}`;
+  const d = new Date(createdAt);
   const pad = (n: number) => String(n).padStart(2, "0");
   const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   return `ScreenFern ${date} ${pad(d.getHours())}.${pad(d.getMinutes())}.${extension}`;

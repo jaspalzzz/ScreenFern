@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CapturedSources, RecordingSession } from "@/lib/capture/session";
 import type { CameraLook } from "@/lib/export/camera-look";
 import { CameraOnVideo, VideoFrame, type FrameSize } from "./VideoFrame";
+import { FloatingControls } from "./FloatingControls";
+import { useFloatingWindow } from "./useFloatingWindow";
 import { formatBytes, formatTime } from "./format";
 import { LOST_TEXT } from "./messages";
 
@@ -49,6 +51,10 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
     document.title = `${sourceLost ? "⚠ " : ""}${paused ? "Paused" : "Recording"} ${time} · ScreenFern`;
   }, [paused, sourceLost, time]);
 
+  // A window on top of everything would end up in a recording of everything.
+  const wholeScreen = session.screen.getVideoTracks()[0]?.getSettings().displaySurface === "monitor";
+  const { floating, open, close } = useFloatingWindow(!wholeScreen);
+
   const { captured } = session;
   const status = (source: keyof CapturedSources) =>
     lost.includes(source) ? "Stopped" : captured[source] ? "On" : "Off";
@@ -91,7 +97,25 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
               {finishing ? "Saving…" : "Stop and save"}
             </button>
           </div>
+          {open && (
+            <button type="button" className="mt-2 min-h-11 text-sm font-semibold underline underline-offset-4" onClick={floating ? close : open}>
+              {floating ? "Close the small window" : "Keep these controls on top"}
+            </button>
+          )}
+          {open && wholeScreen && <p className="text-[13px]">On top, they may show in your recording, because you&apos;re sharing your whole screen.</p>}
         </div>
+        {floating && (
+          <FloatingControls
+            inWindow={floating}
+            time={time}
+            paused={paused}
+            finishing={finishing}
+            savedBytes={savedBytes}
+            sourceLost={sourceLost}
+            onTogglePause={onTogglePause}
+            onStop={onStop}
+          />
+        )}
         {sourceLost && (
           <p role="alert" className="border-b-2 border-ink bg-surface px-4 py-3 text-[15px] leading-normal font-semibold">
             {lost.map((source) => LOST_TEXT[source]).join(" ")} The screen is still recording.

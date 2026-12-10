@@ -13,6 +13,8 @@ export interface RecordingManifest {
   version: 1;
   id: string;
   createdAt: string;
+  /** Given by the person; without one the date is shown. */
+  name?: string;
   /** "recording" also covers one cut off by a crash. */
   status: "recording" | "complete";
   sources: RecordedSource[];
@@ -47,6 +49,7 @@ export function parseManifest(text: string): RecordingManifest | null {
       m?.version === 1 &&
       typeof m.id === "string" &&
       typeof m.createdAt === "string" &&
+      (m.name === undefined || typeof m.name === "string") &&
       (m.status === "recording" || m.status === "complete") &&
       Array.isArray(m.sources) &&
       m.sources.every(isRecordedSource) &&

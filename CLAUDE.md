@@ -14,5 +14,7 @@ Free screen recorder that runs in the browser. Plan: https://claude.ai/artifact/
 6. **Gate.** Types, tests and build pass; `make-adsense-tool` passes every changed page; the owner reviews all copy.
    No commit, push or deploy unless asked.
 
+Ad places live in `src/config/ads.ts`: off takes up no room. Add new ones there, never near Start, Stop or Download.
+
 `src/lib/capture` records, `src/lib/storage` saves, `src/lib/export` converts. Pages use these and never call browser
 recording APIs themselves. `*.lab.tsx` pages exist only in development.

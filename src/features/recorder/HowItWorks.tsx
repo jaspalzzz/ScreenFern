@@ -1,15 +1,15 @@
 const STEPS = [
   {
-    title: "Pick what to share",
-    text: "Your whole screen, one window or, in some browsers, a single tab. Add your microphone and your camera, then choose how your camera looks.",
+    title: "Press Start",
+    text: "Your browser asks what to share: your whole screen, one window or, in some browsers, a single tab. Add your microphone and camera if you want them.",
   },
   {
     title: "Record",
-    text: "Your recording is saved in your browser as it happens, at up to 1080p and 30 frames a second. How long you can record depends on your free disk space and what your browser allows.",
+    text: "It saves in your browser as you go, at up to 1080p. If your browser closes, reopen ScreenFern in the same browser: you can usually get back what was saved. This doesn't work in private windows.",
   },
   {
-    title: "Download the video",
-    text: "You get an MP4, or the original video if your browser can't make one. If your browser closes first, reopen ScreenFern in the same browser to get back what was saved. This doesn't work in private windows.",
+    title: "Trim and download",
+    text: "Cut the start and end, place your camera where you like, and download an MP4, or the original video if your browser can't make one.",
   },
 ];
 

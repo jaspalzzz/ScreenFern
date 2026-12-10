@@ -74,6 +74,6 @@ describe("formatting", () => {
   });
 
   it("names files without characters Windows refuses", () => {
-    expect(fileNameFor("2026-12-10T06:05:00.000Z", "mp4")).toMatch(/^ScreenFern 2026-12-\d\d \d\d\.\d\d\.mp4$/);
+    expect(fileNameFor({ createdAt: "2026-12-10T06:05:00.000Z" }, "mp4")).toMatch(/^ScreenFern 2026-12-\d\d \d\d\.\d\d\.mp4$/);
   });
 });

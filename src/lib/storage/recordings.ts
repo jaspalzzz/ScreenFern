@@ -74,6 +74,23 @@ export async function exportFile(recordingId: string): Promise<FileSystemFileHan
   return (await recordingDir(recordingId)).getFileHandle(EXPORT_FILE, { create: true });
 }
 
+/** An empty name goes back to showing the date. */
+export async function renameRecording(recordingId: string, name: string): Promise<void> {
+  const dir = await recordingDir(recordingId);
+  const manifest = await readManifest(dir);
+  if (!manifest) throw new Error(`Recording ${recordingId} cannot be read`);
+  // Nothing is replaced until close, so a crash here cannot damage the recording.
+  const file = await (await dir.getFileHandle(MANIFEST_FILE)).createWritable();
+  try {
+    await file.write(JSON.stringify({ ...manifest, name: name || undefined }));
+    await file.close();
+  } catch (error) {
+    // Left open, it could stop the recording from being deleted.
+    await file.abort().catch(() => {});
+    throw error;
+  }
+}
+
 export async function deleteRecording(recordingId: string): Promise<void> {
   const dir = await recordingsDir();
   for (let tries = 1; ; tries++) {

@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CameraLook } from "@/lib/export/camera-look";
+import { NO_TRIM, isTrimmed, keptPart, withEnd, withStart, type Trim } from "@/lib/export/trim";
 import type { RecordingManifest } from "@/lib/storage/manifest";
-import { formatTime } from "./format";
+import { formatExact, formatTime } from "./format";
+import { Timeline } from "./Timeline";
 import { UNREADABLE, useSourceUrl } from "./useSourceUrl";
 import { CameraOnVideo, VideoFrame, type FrameSize } from "./VideoFrame";
 
@@ -11,18 +13,23 @@ import { CameraOnVideo, VideoFrame, type FrameSize } from "./VideoFrame";
 const MAX_DRIFT_SECONDS = 0.15;
 /** How often the time bar moves; more often only tires slow computers. */
 const REDRAW_SECONDS = 0.1;
-const SEEK_STEP_SECONDS = 5;
+/** Pressing Play this close to the end starts again. */
+const AT_END_SECONDS = 0.1;
 const FIND_LENGTH_TIMEOUT_MS = 5000;
+
+const TEXT_BUTTON = "min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50";
 
 interface PlayerProps {
   manifest: RecordingManifest;
   look: CameraLook;
   onLookChange: (look: CameraLook) => void;
+  trim: Trim;
+  onTrimChange: (trim: Trim) => void;
   locked: boolean;
 }
 
 /** Plays a recording with its camera on top, looking as the MP4 will. */
-export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
+export function Player({ manifest, look, onLookChange, trim, onTrimChange, locked }: PlayerProps) {
   const screen = manifest.sources.find((s) => s.kind === "screen");
   const camera = manifest.sources.find((s) => s.kind === "camera");
   const screenUrl = useSourceUrl(manifest.id, screen?.fileName);
@@ -41,6 +48,10 @@ export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
   const [time, setTime] = useState(0);
   const [length, setLength] = useState((manifest.durationMs ?? 0) / 1000);
 
+  const { start, end } = keptPart(trim, length);
+  /** Some recovered recordings never reveal how long they are. They still play, but cannot be trimmed. */
+  const lengthKnown = length > 0;
+
   /** Puts the camera at the same moment as the screen. */
   const syncCamera = useCallback(() => {
     const [main, face] = [screenVideo.current, cameraVideo.current];
@@ -58,16 +69,28 @@ export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
     if (!playing) return;
     let frame = 0;
     const tick = () => {
-      const now = screenVideo.current?.currentTime ?? 0;
+      const video = screenVideo.current;
+      const now = video?.currentTime ?? 0;
+      if (video && lengthKnown && trim.end !== null && now >= end) video.pause();
       setTime((shown) => (Math.abs(now - shown) >= REDRAW_SECONDS ? now : shown));
       syncCamera();
       frame = requestAnimationFrame(tick);
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [playing, syncCamera]);
+  }, [end, lengthKnown, playing, syncCamera, trim.end]);
 
-  const play = () => screenVideo.current?.play().catch((error: unknown) => console.warn("Playback did not start", error));
+  const play = () => {
+    const video = screenVideo.current;
+    if (!video) return;
+    // Play only ever covers the part that is kept.
+    if (lengthKnown && (video.currentTime < start || video.currentTime >= end - AT_END_SECONDS)) seek(start);
+    video.play().catch((error: unknown) => console.warn("Playback did not start", error));
+  };
+  const trimTo = (next: Trim) => {
+    screenVideo.current?.pause();
+    onTrimChange(next);
+  };
 
   const onScreenReady = async (video: HTMLVideoElement) => {
     if (video.videoWidth > 0) setSize({ width: video.videoWidth, height: video.videoHeight });
@@ -102,8 +125,8 @@ export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
     );
   }
   return (
-    <div ref={wrapper} className="on-fern flex flex-col border-2 border-ink bg-ink text-white">
-      <VideoFrame size={size} className="aspect-video max-h-[max(220px,calc(100vh-335px))] w-full [:fullscreen>&]:max-h-none [:fullscreen>&]:aspect-auto [:fullscreen>&]:flex-1">
+    <div ref={wrapper} data-player className="on-fern flex flex-col border-2 border-ink bg-ink text-white">
+      <VideoFrame size={size} className="aspect-video max-h-[max(220px,calc(100vh-383px))] w-full [:fullscreen>&]:max-h-none [:fullscreen>&]:aspect-auto [:fullscreen>&]:flex-1">
         {screenUrl && (
           <video
             ref={screenVideo}
@@ -113,6 +136,7 @@ export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
             muted={muted}
             playsInline
             onLoadedMetadata={(event) => void onScreenReady(event.currentTarget)}
+            onDurationChange={({ currentTarget: { duration } }) => Number.isFinite(duration) && setLength(duration)}
             onError={() => setBroken(true)}
             onClick={toggle}
             onPlay={() => setPlaying(true)}
@@ -144,30 +168,39 @@ export function Player({ manifest, look, onLookChange, locked }: PlayerProps) {
         )}
       </VideoFrame>
 
-      <div className="flex items-center gap-1 px-2">
+      {lengthKnown && <Timeline time={time} length={length} trim={trim} locked={locked || !ready} onSeek={seek} onTrimChange={trimTo} />}
+      <div className="flex flex-wrap items-center gap-x-1 px-2">
         <IconButton label={playing ? "Pause" : "Play"} onClick={toggle}>
           {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M6 3l15 9-15 9z" />}
         </IconButton>
-        <input
-          type="range"
-          aria-label="Place in the recording"
-          aria-valuetext={`${formatTime(time)} of ${formatTime(length)}`}
-          className="h-11 min-w-0 flex-1 accent-white"
-          min={0}
-          max={length || 1}
-          step={0.1}
-          value={Math.min(time, length || 1)}
-          onChange={(event) => seek(event.target.valueAsNumber)}
-          onKeyDown={(event) => {
-            const step = { ArrowRight: SEEK_STEP_SECONDS, ArrowLeft: -SEEK_STEP_SECONDS }[event.key];
-            if (!step) return;
-            event.preventDefault();
-            seek(Math.min(length, Math.max(0, time + step)));
-          }}
-        />
         <span className="px-2 text-sm whitespace-nowrap tabular-nums">
-          {formatTime(time)} / {formatTime(length)}
+          {formatTime(time)}{lengthKnown && ` / ${formatTime(length)}`}
         </span>
+        <div className="order-last flex min-h-11 flex-1 flex-wrap items-center gap-x-4 px-2 text-sm sm:order-none">
+          {ready && !lengthKnown && <span>This recording can&apos;t be trimmed, because its length is unknown.</span>}
+          {lengthKnown && (
+            <>
+              <button type="button" className={TEXT_BUTTON} disabled={locked || !ready || time <= start || time >= end} onClick={() => trimTo(withStart(trim, time, length))}>
+                Cut before
+              </button>
+              <button type="button" className={TEXT_BUTTON} disabled={locked || !ready || time <= start || time >= end} onClick={() => trimTo(withEnd(trim, time, length))}>
+                Cut after
+              </button>
+            </>
+          )}
+          <span role="status" className="flex items-center gap-4 empty:hidden">
+            {isTrimmed(trim) && `Keeping ${formatExact(end - start)}`}
+          </span>
+          {isTrimmed(trim) && (
+            <button type="button" className={TEXT_BUTTON} disabled={locked} onClick={(event) => {
+              // This button is about to go, so hand focus to the time bar.
+              event.currentTarget.closest("[data-player]")?.querySelector<HTMLInputElement>("input[type=range]")?.focus();
+              trimTo(NO_TRIM);
+            }}>
+              Reset trim
+            </button>
+          )}
+        </div>
         <IconButton label={muted ? "Turn sound on" : "Turn sound off"} onClick={() => setMuted(!muted)}>
           <path d="M3 9v6h4l6 5V4L7 9z" />
           {muted ? <path d="M16 9l6 6m0-6l-6 6" stroke="currentColor" strokeWidth="2" /> : <path d="M16 8a5 5 0 010 8" fill="none" stroke="currentColor" strokeWidth="2" />}

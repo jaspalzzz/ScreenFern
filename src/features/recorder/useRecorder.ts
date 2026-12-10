@@ -20,7 +20,7 @@ export type RecorderPhase =
   | { name: "live"; session: RecordingSession; paused: boolean }
   | { name: "finishing"; session: RecordingSession }
   /** `isNew` right after recording, until another recording is opened. */
-  | { name: "review"; manifest: RecordingManifest; isNew: boolean; problem: Problem | null };
+  | { name: "review"; manifest: RecordingManifest; isNew: boolean; problem: Problem | null; downloadNow: boolean };
 
 /** Runs the recorder from Start to a finished recording. */
 export function useRecorder() {
@@ -46,7 +46,7 @@ export function useRecorder() {
       const manifest = await session.stop();
       void keepSaved().catch((error: unknown) => console.warn("Could not ask to keep recordings", error));
       setNewId(manifest.id);
-      setPhase({ name: "review", manifest, isNew: true, problem });
+      setPhase({ name: "review", manifest, isNew: true, problem, downloadNow: false });
     } catch (error) {
       console.error("Finishing the recording failed", error);
       setPhase({ name: "idle", problem: "storage-failed" });
@@ -121,9 +121,9 @@ export function useRecorder() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [recording]);
 
-  const review = useCallback((manifest: RecordingManifest) => {
+  const review = useCallback((manifest: RecordingManifest, { downloadNow = false } = {}) => {
     setLost([]);
-    setPhase({ name: "review", manifest, isNew: false, problem: null });
+    setPhase({ name: "review", manifest, isNew: false, problem: null, downloadNow });
   }, []);
   const reset = useCallback(() => setPhase({ name: "idle", problem: null }), []);
 

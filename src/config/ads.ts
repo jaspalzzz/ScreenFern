@@ -1,0 +1,19 @@
+/**
+ * Every place an ad could go. Give a place its AdSense unit number to turn it on; while that is null, it takes up no
+ * room. Keep ads away from Start, Stop, Trim and Download, where they would be pressed by mistake.
+ */
+interface AdSettings {
+  unit: string | null;
+  /** Room kept for the ad, in pixels, so that the page never jumps. */
+  minHeight: number;
+}
+
+export type AdPlace = "homeEnd";
+
+export const AD_PLACES: Record<AdPlace, AdSettings> = {
+  /** Below "How it works" on the home page. CLAUDE.md rule 5 keeps the home page free of ads, so leave this off. */
+  homeEnd: { unit: null, minHeight: 280 },
+};
+
+/** `NEXT_PUBLIC_AD_PREVIEW=1 npm run dev` shows grey boxes in every place, to check the layout with ads in it. */
+export const AD_PREVIEW = process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_AD_PREVIEW === "1";

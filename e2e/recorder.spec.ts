@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 
 interface Probe {
-  streams: { codec_name: string; codec_type: string; width?: number; height?: number }[];
+  streams: { codec_name: string; codec_type: string; width?: number; height?: number; profile?: string }[];
   format: { duration: string };
 }
 
@@ -18,6 +18,8 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => expect(errors).toEqual([]));
 
 const startButton = (page: Page) => page.getByRole("button", { name: "Start recording" });
+
+const openOptions = (page: Page) => page.getByRole("button", { name: /^Change/ }).click();
 
 async function record(page: Page, seconds: number) {
   await startButton(page).click();
@@ -99,7 +101,7 @@ test("Back leaves the recordings, and a second recording joins the list", async 
   await expect(page.getByText(/^Recording saved/)).toBeHidden();
   await page.getByRole("button", { name: /^Delete recording/ }).nth(1).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
-  await expect(page.getByRole("heading", { name: "All recordings (1)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "All recordings (1)" })).toBeFocused();
   await page.getByRole("button", { name: /^Delete recording/ }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(startButton(page)).toBeVisible();
@@ -107,6 +109,7 @@ test("Back leaves the recordings, and a second recording joins the list", async 
 
 test("plays the camera with the recording, in step, and the MP4 matches", async ({ page }) => {
   await page.goto("/");
+  await openOptions(page);
   await page.getByLabel("Camera", { exact: true }).check();
   await record(page, 6);
   await page.getByRole("button", { name: "Stop and save" }).click();
@@ -209,6 +212,7 @@ test("a finished recording that was never downloaded can be deleted", async ({ p
   await page.reload();
   await page.getByRole("button", { name: /^Delete recording/ }).click();
   await page.getByRole("button", { name: "Keep it" }).click();
+  await expect(page.getByRole("button", { name: /^Delete recording/ })).toBeFocused();
   await page.getByRole("button", { name: /^Delete recording/ }).click();
   await page.getByRole("button", { name: "Yes, delete" }).click();
   await expect(startButton(page)).toBeVisible();
@@ -274,6 +278,7 @@ for (const camera of [false, true]) {
       };
     });
     await page.goto("/");
+    await openOptions(page);
     await page.getByLabel("Computer sound").uncheck();
     if (camera) await page.getByLabel("Camera", { exact: true }).check();
     await record(page, 8);
@@ -375,7 +380,8 @@ for (const [width, height] of [[1366, 640], [853, 480], [1920, 1080], [1280, 720
     await page.waitForTimeout(500);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const lines = await page.getByRole("heading", { level: 1 }).evaluate((h) => Math.round(h.clientHeight / Number.parseFloat(getComputedStyle(h).lineHeight)));
-    if (width >= 768) expect(lines).toBe(2);
+    if (width >= 768) expect(lines).toBe(1);
+    await openOptions(page);
     await page.getByLabel("Camera", { exact: true }).check();
     if (width >= 768 || height >= 844) await expect(startButton(page)).toBeInViewport({ ratio: 1 });
   });
@@ -387,8 +393,246 @@ test("gives up with a reason when nothing can be seen", async ({ page }) => {
     navigator.mediaDevices.getDisplayMedia = async () => document.createElement("canvas").captureStream(0);
   });
   await page.goto("/");
+  await openOptions(page);
   await page.getByLabel("Computer sound").uncheck();
   await startButton(page).click();
   await expect(page.getByText("No picture came from what you shared")).toBeVisible({ timeout: 20_000 });
   await expect(startButton(page)).toBeEnabled();
+});
+
+/** A shared screen that is red, then blue, then green, changing when told to. */
+async function shareColours(page: Page) {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getDisplayMedia = async () => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 1280, height: 720 });
+      const c = canvas.getContext("2d")!;
+      (window as unknown as { colour: string }).colour = "#e00000";
+      setInterval(() => {
+        c.fillStyle = (window as unknown as { colour: string }).colour;
+        c.fillRect(0, 0, 1280, 720);
+      }, 33);
+      return canvas.captureStream(30);
+    };
+  });
+  await page.goto("/");
+  await openOptions(page);
+  await page.getByLabel("Computer sound").uncheck();
+}
+
+async function recordColours(page: Page) {
+  await record(page, 3);
+  for (const colour of ["#0000e0", "#00b000"]) {
+    await page.evaluate((c) => ((window as unknown as { colour: string }).colour = c), colour);
+    await page.waitForTimeout(6000);
+  }
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await expect(page.getByText(/^Recording saved/)).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Trim the start" })).toHaveAttribute("aria-disabled", "false", { timeout: 15_000 });
+}
+
+/** Every colour in the file, including any frames a player would be told to skip. */
+function coloursIn(file: string): Set<string> {
+  const raw = execFileSync("ffmpeg", ["-v", "error", "-ignore_editlist", "1", "-i", file, "-vf", "crop=8:8:8:8,scale=1:1", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]);
+  const found = new Set<string>();
+  for (let i = 0; i < raw.length; i += 3) {
+    const [r, g, b] = [raw[i]!, raw[i + 1]!, raw[i + 2]!];
+    found.add(r > g && r > b ? "red" : g > b ? "green" : "blue");
+  }
+  return found;
+}
+
+async function press(page: Page, handle: string, key: string, times: number) {
+  for (let i = 0; i < times; i++) await page.getByRole("slider", { name: handle }).press(key);
+}
+
+for (const camera of [false, true]) {
+  test(`trims both ends, leaving nothing behind${camera ? ", with the camera" : ""}`, async ({ page }) => {
+    await shareColours(page);
+    if (camera) await page.getByLabel("Camera", { exact: true }).check();
+    await recordColours(page);
+    await press(page, "Trim the start", "Shift+ArrowRight", 6);
+    await press(page, "Trim the end", "Shift+ArrowLeft", 8);
+    const kept = Number(/Keeping 00:(\d\d\.\d)/.exec((await page.getByText(/^Keeping/).textContent())!)![1]);
+
+    // Playing covers only what is kept.
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await page.waitForTimeout(700);
+    expect(await page.getByLabel("Your recording", { exact: true }).evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(5.9);
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeVisible({ timeout: 10_000 });
+
+    const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: "Download trimmed MP4" }).click()]);
+    const file = await download.path();
+    expect(Math.abs(Number(probe(file).format.duration) - kept)).toBeLessThan(0.3);
+    expect([...coloursIn(file)]).toEqual(["blue"]);
+    expect(probe(file).streams).toHaveLength(2);
+
+    // Remembered after a reload, and undone in one press.
+    await page.waitForTimeout(500);
+    await page.reload();
+    await expect(page.getByText(/^Keeping/)).toBeVisible();
+    await page.getByRole("button", { name: "Reset trim" }).click();
+    await expect(page.getByText(/^Keeping/)).toBeHidden();
+    await expect(page.getByRole("slider", { name: "Place in the recording" })).toBeFocused();
+  });
+}
+
+test("trimming only the end is a quick copy", async ({ page }) => {
+  await shareColours(page);
+  await recordColours(page);
+  await page.getByRole("slider", { name: "Place in the recording" }).fill("5");
+  await page.getByRole("button", { name: "Cut after" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: "Download trimmed MP4" }).click()]);
+  const file = await download.path();
+  expect(Number(probe(file).format.duration)).toBeCloseTo(5, 0);
+  expect(coloursIn(file).has("green")).toBe(false);
+  // Chrome records Baseline; anything made again here would be High.
+  expect(probe(file).streams.find((v) => v.codec_type === "video")!.profile).toMatch(/Baseline/);
+});
+
+test("an untrimmed recording without a camera is copied, not made again", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 3);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  expect((await downloadMp4(page)).streams.find((v) => v.codec_type === "video")!.profile).toMatch(/Baseline/);
+});
+
+test("a trim belongs to one recording, and its handles can be dragged", async ({ page }) => {
+  await page.goto("/");
+  for (let i = 0; i < 2; i++) {
+    await record(page, 3);
+    await page.getByRole("button", { name: "Stop and save" }).click();
+    await expect(page.getByText(/^Recording saved/)).toBeVisible();
+    if (i === 0) await page.getByRole("button", { name: "New recording" }).click();
+  }
+  const handle = page.getByRole("slider", { name: "Trim the start" });
+  await expect(handle).toHaveAttribute("aria-disabled", "false", { timeout: 15_000 });
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + 12, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 112, box.y + 20, { steps: 5 });
+  await page.mouse.up();
+  expect(Math.abs((await handle.boundingBox())!.x - box.x - 100)).toBeLessThan(3);
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: /Open recording/ }).nth(1).click();
+  await expect(page.getByText(/^Keeping/)).toBeHidden();
+  await page.getByRole("button", { name: /Open recording/ }).first().click();
+  await expect(page.getByText(/^Keeping/)).toBeVisible();
+});
+
+test("a failed trimmed MP4 warns that the originals are not trimmed", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 3);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await expect(page.getByRole("link", { name: /Download MP4/ })).toBeVisible({ timeout: 30_000 });
+  await press(page, "Trim the start", "Shift+ArrowRight", 1);
+  // Damage the screen video so that no MP4 can be made from it.
+  await page.evaluate(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("recordings");
+    for await (const recording of dir.values()) {
+      const file = await (await (recording as FileSystemDirectoryHandle).getFileHandle("screen.webm")).createWritable();
+      await file.write("not a video");
+      await file.close();
+    }
+  });
+  await page.getByRole("button", { name: "Download trimmed MP4" }).click();
+  await expect(page.getByText("These originals still include the parts you cut.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("link", { name: "Download untrimmed screen video" })).toHaveAttribute("download", /untrimmed/);
+});
+
+test("plays a recording whose length cannot be found", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, "duration", { get: () => Infinity });
+  });
+  await page.goto("/");
+  await record(page, 4);
+  await page.close({ runBeforeUnload: false });
+  const next = await page.context().newPage();
+  await next.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, "duration", { get: () => Infinity });
+  });
+  await next.goto("/");
+  await next.getByRole("button", { name: /Open recording/ }).click();
+  await expect(next.getByText("This recording can't be trimmed")).toBeVisible({ timeout: 20_000 });
+  const at = () => next.getByLabel("Your recording", { exact: true }).evaluate((v: HTMLVideoElement) => v.currentTime);
+  await next.getByRole("button", { name: "Play", exact: true }).click();
+  await next.waitForTimeout(1200);
+  await next.getByRole("button", { name: "Pause", exact: true }).click();
+  const paused = await at();
+  expect(paused).toBeGreaterThan(0.5);
+  await next.getByRole("button", { name: "Play", exact: true }).click();
+  await next.waitForTimeout(400);
+  expect(await at()).toBeGreaterThan(paused);
+});
+
+test("renames a recording, and downloads it under that name from the start page", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 2);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await page.getByRole("button", { name: /^Rename recording/ }).click();
+  await page.getByLabel("Name").fill("Maths: lesson 3");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Maths: lesson 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Rename recording/ })).toBeFocused();
+  await page.getByRole("button", { name: "New recording" }).click();
+  await expect(page.getByText("Maths: lesson 3").first()).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 20_000 }), page.getByRole("button", { name: "Download: Maths: lesson 3" }).click()]);
+  expect(download.suggestedFilename()).toBe("Maths- lesson 3.mp4");
+  expect(probe(await download.path()).streams).toHaveLength(2);
+  await page.reload();
+  await expect(page.getByText("Maths: lesson 3").first()).toBeVisible();
+  // Leaving the name empty goes back to the date.
+  await page.getByRole("button", { name: /^Rename recording/ }).click();
+  await page.getByLabel("Name").fill("");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Maths: lesson 3")).toBeHidden();
+});
+
+test("the download from the start page keeps a saved trim", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 5);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await expect(page.getByRole("slider", { name: "Trim the start" })).toHaveAttribute("aria-disabled", "false", { timeout: 15_000 });
+  await press(page, "Trim the start", "Shift+ArrowRight", 3);
+  await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "New recording" }).click();
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByRole("button", { name: /^Download:/ }).click()]);
+  expect(Number(probe(await download.path()).format.duration)).toBeLessThan(3.5);
+});
+
+test("Record again starts another straight away", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 2);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await page.getByRole("button", { name: "Record again" }).click();
+  await expect(page.getByRole("button", { name: "Stop and save" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await expect(page.getByRole("heading", { name: "All recordings (2)" })).toBeVisible();
+});
+
+test("floating controls pause and stop the recording", async ({ page, context }) => {
+  await page.goto("/");
+  await record(page, 2);
+  const [small] = await Promise.all([context.waitForEvent("page"), page.getByRole("button", { name: "Keep these controls on top" }).click()]);
+  await small.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+  await expect(small.getByText("Paused")).toBeVisible();
+  expect(await small.evaluate(() => getComputedStyle(document.body.firstElementChild!).backgroundColor)).toBe("rgb(31, 122, 77)");
+  await small.getByRole("button", { name: "Resume" }).click();
+  await small.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByText(/^Recording saved/)).toBeVisible();
+  await expect.poll(() => small.isClosed()).toBe(true);
+});
+
+test("the options stay away until asked for, and are remembered", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  const before = await startButton(page).boundingBox();
+  await openOptions(page);
+  await page.getByLabel("Microphone").uncheck();
+  expect((await startButton(page).boundingBox())!.y).toBe(before!.y);
+  await page.getByRole("button", { name: /^Done/ }).click();
+  await expect(page.getByText("Microphone off")).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(page.getByText("Microphone off")).toBeVisible();
 });

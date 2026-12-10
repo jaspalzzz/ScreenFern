@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { deleteRecording, findSaved, type SavedRecording } from "@/lib/storage/recordings";
+import { deleteRecording, findSaved, renameRecording, type SavedRecording } from "@/lib/storage/recordings";
 
 /** Every recording kept in this browser. */
 export function useSavedRecordings() {
@@ -29,5 +29,10 @@ export function useSavedRecordings() {
     return left;
   }, []);
 
-  return { saved, failed, remove };
+  const rename = useCallback(async (id: string, name: string) => {
+    await renameRecording(id, name);
+    setSaved(await findSaved());
+  }, []);
+
+  return { saved, failed, rename, remove };
 }

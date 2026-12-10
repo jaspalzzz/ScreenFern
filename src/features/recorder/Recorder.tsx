@@ -13,15 +13,18 @@ import { StartPanel } from "./StartPanel";
 import { SuccessBanner } from "./SuccessBanner";
 import { useRecorder } from "./useRecorder";
 import { useSavedRecordings } from "./useSavedRecordings";
+import { useSources } from "./useSources";
 import { useStored } from "./useStored";
 
 const BEFORE_RECORDING = ["idle", "choosing", "no-sound", "countdown", "starting"];
-const SHOWN_AT_START = 2;
+const SHOWN_AT_START = 3;
+const PROMISES = ["Free", "No sign-up", "No watermark", "Your video never leaves your computer"];
 const RECORDINGS_HASH = "#recordings";
 
-/** The whole recorder. `about` is page content that steps aside once recording starts. */
-export function Recorder({ about }: { about: ReactNode }) {
+/** The whole recorder. `about` and `ad` step aside once recording starts; the ad goes as soon as Start is pressed. */
+export function Recorder({ about, ad }: { about: ReactNode; ad: ReactNode }) {
   const recorder = useRecorder();
+  const sources = useSources();
   const { phase, review, reset } = recorder;
   const idle = phase.name === "idle";
   const before = BEFORE_RECORDING.includes(phase.name);
@@ -67,56 +70,59 @@ export function Recorder({ about }: { about: ReactNode }) {
   if (before) {
     return (
       <>
-        <section className="pt-7 short:pt-3">
-          <p className="mb-3 text-sm font-semibold short:mb-1.5">Free screen recorder that runs in your browser</p>
-          <h1
-            ref={heading}
-            tabIndex={-1}
-            className="headline text-[length:min(8.8vw,124px,16vh)] leading-[0.88] tracking-[-0.01em] outline-none max-sm:text-[length:min(17vw,68px)]"
-          >
-            Record your screen. <br className="max-sm:hidden" />
-            Saved as you go.
-          </h1>
-        </section>
-        <div className="mt-7 grid gap-6 short:mt-4 md:grid-cols-12 md:grid-rows-[auto_1fr]">
-          <p className="border-ink text-[17px] leading-[1.45] md:col-span-5 md:border-t-2 md:pt-4 lg:text-[21px]">
-            ScreenFern saves your recording as you go. If the tab closes or your browser crashes, you can usually get back what was saved.
-          </p>
-          <div className="md:col-span-7 md:row-span-2">
-            <StartPanel recorder={recorder} savedChanges={savedChanges} look={look} onLookChange={setLook} />
-          </div>
-          <div className="flex flex-col justify-between gap-6 md:col-span-5">
-            <div>{phase.name === "idle" && <SavedHere onOpen={review} onDeleted={() => setSavedChanges((n) => n + 1)} />}</div>
-            <p className="text-[15px] text-muted">No sign-up · No watermark · Your video never leaves your computer</p>
-          </div>
-        </div>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] outline-none max-md:text-[length:min(11.5vw,60px)] short:my-3"
+        >
+          Record your screen. <br className="md:hidden" />
+          Saved as you go.
+        </h1>
+        <StartPanel recorder={recorder} sources={sources} savedChanges={savedChanges} look={look} onLookChange={setLook} />
+        <ul className="mt-4 flex flex-wrap gap-x-8 gap-y-1.5">
+          {PROMISES.map((promise) => (
+            <li key={promise} className="flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" className="size-4 text-fern">
+                <path d="M4 13l5 5L20 6" />
+              </svg>
+              {promise}
+            </li>
+          ))}
+        </ul>
+        {idle && <SavedHere onOpen={review} onDeleted={() => setSavedChanges((n) => n + 1)} />}
         {about}
+        {idle && ad}
       </>
     );
   }
 
   if (phase.name === "review") {
-    const { manifest, isNew, problem } = phase;
+    const { manifest, isNew, problem, downloadNow } = phase;
     return (
       <section className="rise-in pt-6">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1 ref={heading} tabIndex={-1} className="headline text-[40px] leading-none outline-none lg:text-[56px]">
             Your recordings
           </h1>
-          <button type="button" className="button-solid bg-ink text-white" onClick={reset}>
+          <button type="button" className="button-line" onClick={reset}>
             New recording
           </button>
         </div>
         <RecordingsView
           manifest={manifest}
           newId={recorder.newId}
+          downloadNow={downloadNow}
           look={look}
           onLookChange={setLook}
           onOpen={review}
           onDone={reset}
         >
           {isNew && (!problem || problem === "share-ended") && (
-            <SuccessBanner manifest={manifest} detail={problem ? PROBLEM_TEXT[problem] : null} />
+            <SuccessBanner
+              manifest={manifest}
+              detail={problem ? PROBLEM_TEXT[problem] : null}
+              onRecordAgain={() => void recorder.start(sources.options)}
+            />
           )}
           {problem && problem !== "share-ended" && <Notice>{PROBLEM_TEXT[problem]}</Notice>}
           {/* Ending the share also ends the computer's sound, which is not worth a warning. */}
@@ -153,15 +159,16 @@ export function Recorder({ about }: { about: ReactNode }) {
 }
 
 /** Recordings still kept in this browser, shown on the start screen. */
-function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingManifest) => void; onDeleted: () => void }) {
-  const { saved, failed, remove } = useSavedRecordings();
+function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingManifest, options?: { downloadNow?: boolean }) => void; onDeleted: () => void }) {
+  const { saved, failed, rename, remove } = useSavedRecordings();
+  const heading = useRef<HTMLHeadingElement>(null);
   if (failed) return <div className="mt-6"><Notice>ScreenFern couldn&apos;t check for saved recordings. Reload the page to try again.</Notice></div>;
   if (!saved?.length) return null;
   const newest = saved.find((r) => r.manifest)?.manifest;
   return (
-    <section aria-labelledby="saved">
+    <section aria-labelledby="saved" className="mt-7">
       <div className="mb-2 flex min-h-11 items-center justify-between gap-3">
-        <h2 id="saved" className="text-lg font-bold">
+        <h2 ref={heading} tabIndex={-1} id="saved" className="outline-none text-lg font-bold">
           Your recordings ({saved.length})
         </h2>
         {saved.length > SHOWN_AT_START && newest && (
@@ -172,10 +179,14 @@ function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingManifest
       </div>
       <RecordingList
         recordings={saved.slice(0, SHOWN_AT_START)}
+        asCards
         onOpen={onOpen}
+        onDownload={(manifest) => onOpen(manifest, { downloadNow: true })}
+        onRename={rename}
         onRemove={async (id) => {
           await remove(id);
           onDeleted();
+          heading.current?.focus();
         }}
       />
     </section>

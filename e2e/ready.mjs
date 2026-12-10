@@ -2,7 +2,7 @@
 import { chromium } from "@playwright/test";
 const b=await chromium.launch({channel:"chrome",args:["--use-fake-ui-for-media-stream","--use-fake-device-for-media-stream"]});const p=await b.newPage();
 await p.goto(process.env.BASE_URL ?? "http://localhost:3210/");
-await p.getByLabel("Camera",{exact:true}).check();
+await p.getByRole("button",{name:/^Change/}).click();await p.getByLabel("Camera",{exact:true}).check();
 await p.getByRole("button",{name:"Start recording"}).click();
 await p.getByRole("button",{name:"Stop and save"}).waitFor({timeout:15000});
 await p.waitForTimeout(1000*(process.argv[2]??10));
