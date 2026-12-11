@@ -24,7 +24,7 @@ export function parseTime(text: string): number | null {
 
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;
+  if (bytes >= 1e6) return `${bytes >= 1e8 ? Math.round(bytes / 1e6) : Math.round(bytes / 1e5) / 10} MB`;
   return `${Math.ceil(bytes / 1e3)} KB`;
 }
 

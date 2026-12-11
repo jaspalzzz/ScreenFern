@@ -7,6 +7,7 @@ import { useExport, type ExportChoice, type ExportProblem, type ExportState, typ
 export const FILE_PROBLEM_TEXT: Record<ExportProblem, string> = {
   "no-space": "There isn't enough space to make it. Free some up, then choose the video again. Private windows have much less room than normal ones.",
   "file-gone": "The video can't be read any more. It may have been moved or changed. Choose it again.",
+  "too-big": "Your browser couldn't make it that small. Choose a bigger size or a shorter part.",
   other: "Your browser couldn't convert this video. Your original is unchanged.",
 };
 
@@ -22,14 +23,14 @@ export function useFileExport(file: File, choice: ExportChoice | null): ExportSt
     [],
   );
   const prepare = useCallback<PrepareExport>(
-    async ({ trim, gif }) => {
+    async ({ trim, gif, targetBytes }) => {
       scratch.current ??= makeScratchFile(extension);
       // Tried again next time if it fails.
       scratch.current.catch(() => {
         scratch.current = null;
       });
       const { handle } = await scratch.current;
-      return { screen: file, trim, gif, keepQuality: true, destination: handle };
+      return { screen: file, trim, gif, targetBytes, keepQuality: true, destination: handle };
     },
     [extension, file],
   );

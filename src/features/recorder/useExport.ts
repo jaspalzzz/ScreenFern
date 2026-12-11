@@ -7,7 +7,7 @@ import type { GifOptions } from "@/lib/export/gif/gif";
 import type { Trim } from "@/lib/export/trim";
 import { runExport } from "@/lib/export/run-export";
 
-export type ExportProblem = "no-space" | "file-gone" | "other";
+export type ExportProblem = "no-space" | "file-gone" | "too-big" | "other";
 
 export type ExportState =
   | { state: "waiting" }
@@ -22,6 +22,8 @@ export interface ExportChoice {
   trim: Trim;
   /** Makes a GIF instead of an MP4. */
   gif?: GifOptions;
+  /** Makes the MP4 no bigger than this. */
+  targetBytes?: number;
 }
 
 /** Gathers what is needed to make it. Must stay the same between renders: a new one means making it again. */
@@ -30,6 +32,7 @@ export type PrepareExport = (choice: ExportChoice) => Promise<ExportRequest>;
 function problemWith(error: unknown): ExportProblem {
   const name = error instanceof Error ? error.name : "";
   if (name === "QuotaExceededError") return "no-space";
+  if (name === "TooBigError") return "too-big";
   return name === "NotReadableError" || name === "NotFoundError" ? "file-gone" : "other";
 }
 

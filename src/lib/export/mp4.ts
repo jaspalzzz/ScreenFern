@@ -13,8 +13,11 @@ import {
 } from "mediabunny";
 import { NO_TRIM, isTrimmed, type Trim } from "./trim";
 import { bitrateLike } from "./bitrate";
+import { failIfAnythingIsLost } from "./nothing-lost";
 import { OpusDecoder } from "./opus-decoder";
 import { CAMERA_BORDERS, coverCrop, placeCamera, type CameraLook } from "./camera-look";
+
+export { compressMp4 } from "./compress/compress";
 
 registerDecoder(OpusDecoder);
 
@@ -73,10 +76,7 @@ export async function exportMp4({ screen, camera, trim = NO_TRIM, keepQuality = 
       copy: { boundaryPolicy: "shrink" },
       showWarnings: false,
     });
-    // Some phones add a second sound track that no browser understands. Only losing all the sound, or the picture, matters.
-    const missing = conversion.discardedTracks.filter(({ track }) => !conversion.utilizedTracks.some(({ type }) => type === track.type));
-    const lost = missing.map((d) => `${d.track.type}: ${d.reason}`);
-    if (!conversion.isValid || lost.length > 0) throw new Error(`This browser cannot make the MP4 (${lost.join(", ")})`);
+    failIfAnythingIsLost(conversion);
     conversion.onProgress = (fraction) => onProgress?.(fraction);
     await conversion.execute();
   } catch (error) {

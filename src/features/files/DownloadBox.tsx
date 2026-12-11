@@ -17,13 +17,15 @@ interface DownloadBoxProps {
   button: string;
   /** Says why it cannot be made yet. */
   notYet: string | null;
+  /** For pointing at that from elsewhere. */
+  notYetId?: string;
   onBusy: (busy: boolean) => void;
   /** Shown with the finished file. */
   finished?: (file: File, url: string) => ReactNode;
 }
 
 /** One button: makes the file, then downloads it. */
-export function DownloadBox({ file, wish, fileName, noun, button, notYet, onBusy, finished }: DownloadBoxProps) {
+export function DownloadBox({ file, wish, fileName, noun, button, notYet, notYetId, onBusy, finished }: DownloadBoxProps) {
   const { made, link, ask, cancel } = useDownload(file, wish, onBusy);
   const { box, keep } = useKeepFocus(made.state);
   const press = (act: () => void) => () => {
@@ -53,10 +55,13 @@ export function DownloadBox({ file, wish, fileName, noun, button, notYet, onBusy
         </>
       ) : (
         <>
-          <button type="button" className="button-solid bg-white text-ink disabled:opacity-60" disabled={notYet !== null} onClick={press(ask)}>
+          {/* So that Enter presses it, on pages that put it in a form. */}
+          <button type="submit" className="button-solid bg-white text-ink disabled:opacity-60" disabled={notYet !== null} onClick={press(ask)}>
             {button}
           </button>
-          {notYet !== null && <p className="text-sm leading-normal">{notYet}</p>}
+          <p id={notYetId} role="status" className="text-sm leading-normal empty:hidden">
+            {notYet}
+          </p>
         </>
       )}
     </section>

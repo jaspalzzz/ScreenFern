@@ -1,0 +1,93 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { smallestBytes } from "@/lib/export/compress/plan";
+import { isTrimmed, keptPart } from "@/lib/export/trim";
+import type { Clip } from "@/features/files/ClipTool";
+import { DownloadBox } from "@/features/files/DownloadBox";
+import { formatBytes } from "@/features/recorder/format";
+import type { ExportChoice } from "@/features/recorder/useExport";
+import { MB, compressedName, parseMb, presetsFor } from "./sizes";
+
+/** While the size typed isn't one. */
+const NO_SIZE = 0;
+
+export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
+  const presets = presetsFor(file.size);
+  const [typed, setTyped] = useState(presets[0]?.mb ?? "");
+  const target = parseMb(typed) ?? NO_SIZE;
+  const wish = useMemo<ExportChoice>(() => ({ look: null, trim, targetBytes: target }), [target, trim]);
+
+  const { start, end } = keptPart(trim, length);
+  const smallest = smallestBytes(end - start);
+  const notYet =
+    length === 0
+      ? "Waiting to find out how long your video is."
+      : target === NO_SIZE
+        ? "Type the size you want, in MB."
+        : target >= file.size
+          ? `Your video is already ${formatBytes(file.size)}. Choose a smaller size.`
+          : target < smallest
+            ? `That's too small for a video this long. Try ${Math.ceil((10 * smallest) / MB) / 10} MB or more, or a shorter part.`
+            : null;
+  const unit = useId();
+  const problem = useId();
+
+  return (
+    <form onSubmit={(event) => event.preventDefault()}>
+      <div className="mb-5">
+        <label className="block font-semibold">
+          Make it smaller than
+          <span className="mt-1 flex items-center border-2 border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
+            <input
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              disabled={locked}
+              aria-describedby={`${unit} ${problem}`}
+              aria-invalid={length > 0 && notYet !== null}
+              className="min-h-12 w-full min-w-0 px-3 text-xl font-bold tabular-nums outline-none disabled:opacity-50"
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+            />
+            <span id={unit} className="pr-3 font-semibold text-muted">
+              MB
+            </span>
+          </span>
+        </label>
+        <div role="group" aria-label="Ready-made sizes" className="mt-2 flex flex-wrap gap-2">
+          {presets.map(({ label, mb }) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={typed === mb}
+              disabled={locked}
+              className="min-h-11 border-2 border-ink px-3 text-sm font-semibold disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-white"
+              onClick={() => setTyped(mb)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <DownloadBox
+        file={file}
+        wish={wish}
+        fileName={compressedName(file.name)}
+        noun="MP4"
+        button="Download smaller MP4"
+        notYet={notYet}
+        notYetId={problem}
+        onBusy={onBusy}
+        finished={(made, url) => (
+          <>
+            <video src={url} controls playsInline preload="metadata" aria-label="Your smaller video" className="max-h-44 w-full bg-ink" />
+            <p className="leading-normal font-semibold">
+              {isTrimmed(trim) ? "Your part" : formatBytes(file.size)} is now {formatBytes(made.size)}. Play it to check how it looks.
+            </p>
+          </>
+        )}
+      />
+    </form>
+  );
+}
