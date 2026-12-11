@@ -18,7 +18,7 @@ const archivo = localFont({
 export const metadata: Metadata = {
   title: "ScreenFern: free screen recorder that saves as you go",
   description:
-    "Record your screen, microphone and camera in your browser. ScreenFern saves the recording to your computer as you go. No sign-up and no watermark.",
+    "Free screen recorder for your browser. Record your screen, voice and camera, then trim and download an MP4. No sign-up and no watermark.",
   robots: SITE.launched ? undefined : { index: false, follow: false },
 };
 

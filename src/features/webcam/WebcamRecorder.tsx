@@ -77,7 +77,7 @@ export function WebcamRecorder({ about }: { about: ReactNode }) {
         tabIndex={-1}
         className="headline mt-6 mb-5 text-[length:min(4.6vw,64px)] leading-[0.95] tracking-[-0.01em] outline-none max-md:text-[length:min(9.2vw,60px)] short:my-3"
       >
-        Record your webcam. <br className="md:hidden" />
+        Webcam recorder. <br className="md:hidden" />
         See yourself first.
       </h1>
       {problem && <Notice>{PROBLEM_TEXT[problem]}</Notice>}

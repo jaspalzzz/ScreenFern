@@ -13,7 +13,7 @@ export function VideoTrimmer() {
       picture={<TrimPicture />}
       heading={
         <>
-          Trim a video. <br className="md:hidden" />
+          Video trimmer. <br className="md:hidden" />
           Keep the good part.
         </>
       }

@@ -41,9 +41,9 @@ export function Recorder({ about }: { about: ReactNode }) {
         <h1
           ref={heading}
           tabIndex={-1}
-          className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] outline-none max-md:text-[length:min(11.5vw,60px)] short:my-3"
+          className="headline mt-6 mb-5 text-[length:min(4.7vw,64px)] leading-[0.95] tracking-[-0.01em] outline-none max-md:text-[length:min(11.5vw,60px)] short:my-3"
         >
-          Record your screen. <br className="md:hidden" />
+          Free screen recorder. <br className="md:hidden" />
           Saved as you go.
         </h1>
         <StartPanel recorder={recorder} onStart={start} sources={sources} savedChanges={savedChanges} look={look} onLookChange={setLook} />

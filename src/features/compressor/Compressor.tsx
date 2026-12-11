@@ -13,8 +13,8 @@ export function Compressor() {
       picture={<CompressPicture />}
       heading={
         <>
-          Compress a video. <br className="md:hidden" />
-          Pick the size.
+          Video compressor. <br className="md:hidden" />
+          Pick the size in MB.
         </>
       }
       unusable={mp4 ? null : "This browser can't make an MP4. Try the latest Chrome or Firefox."}

@@ -59,9 +59,9 @@ export function WebmConverter() {
   useLeaveWarning(left > 0);
   return (
     <>
-      <h1 className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] max-md:text-[length:min(11vw,60px)] short:my-3">
-        WebM to MP4. <br className="md:hidden" />
-        Nothing uploaded.
+      <h1 className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] max-md:text-[length:min(9.6vw,60px)] short:my-3">
+        WebM to MP4 converter. <br className="md:hidden" />
+        No upload.
       </h1>
       {refused.length > 0 && (
         <Notice>
