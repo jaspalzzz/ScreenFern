@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CameraLook } from "@/lib/export/camera-look";
+import type { ExportRequest } from "@/lib/export/export.worker";
 import { isTrimmed, type Trim } from "@/lib/export/trim";
 import type { RecordedSource, RecordingManifest } from "@/lib/storage/manifest";
+import { exportFile, readSource } from "@/lib/storage/recordings";
+import { useKeepFocus } from "@/features/site/useKeepFocus";
+import { useLeaveWarning } from "@/features/site/useLeaveWarning";
+import { ExportProgress } from "./ExportProgress";
 import { fileNameFor, formatBytes } from "./format";
-import { useMp4Export, type ExportChoice } from "./useMp4Export";
+import { useExport, type ExportChoice, type PrepareExport } from "./useExport";
 import { UNREADABLE, useSourceUrl } from "./useSourceUrl";
 
 const START_DELAY_MS = 100;
@@ -22,6 +27,22 @@ interface DownloadPanelProps {
   onBusy: (busy: boolean) => void;
 }
 
+async function exportRequest(manifest: RecordingManifest, { look, trim }: ExportChoice): Promise<ExportRequest> {
+  const screen = manifest.sources.find((s) => s.kind === "screen");
+  const camera = look === null ? undefined : manifest.sources.find((s) => s.kind === "camera");
+  if (!screen) throw new Error("The recording has no screen video");
+  return {
+    destination: await exportFile(manifest.id),
+    screen: await readSource(manifest.id, screen.fileName),
+    camera: camera && look ? {
+      file: await readSource(manifest.id, camera.fileName),
+      delaySeconds: (camera.startOffsetMs - screen.startOffsetMs) / 1000,
+      look,
+    } : undefined,
+    trim,
+  };
+}
+
 /** One button: makes the MP4 if it has to, then downloads it. */
 export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: DownloadPanelProps) {
   const named = { name, createdAt: manifest.createdAt };
@@ -32,7 +53,8 @@ export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: 
   const [chosen, setChosen] = useState<ExportChoice | null>(null);
   // Whole H.264 recordings are copied into an MP4 in moments, so those are ready before they ask.
   const quick = !withCamera && !isTrimmed(trim) && manifest.sources.some((s) => s.kind === "screen" && s.mimeType.includes("avc1"));
-  const mp4 = useMp4Export(manifest, quick || chosen === wish ? wish : null);
+  const prepare = useCallback<PrepareExport>((choice) => exportRequest(manifest, choice), [manifest]);
+  const mp4 = useExport(prepare, quick || chosen === wish ? wish : null);
 
   const link = useRef<HTMLAnchorElement>(null);
   const wanted = useRef(startNow);
@@ -63,23 +85,28 @@ export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: 
     return () => onBusy(false);
   }, [busy, onBusy]);
 
+  useLeaveWarning(busy);
+  const { box, keep } = useKeepFocus(mp4.state);
+
   const cancel = () => {
+    keep();
     wanted.current = false;
     setChosen(null);
   };
   const ask = () => {
+    keep();
     wanted.current = true;
     setChosen(wish);
   };
 
   return (
-    <section aria-label="Download" className="on-fern flex flex-col gap-3 bg-fern px-6 py-5 text-white">
+    <section ref={box} tabIndex={-1} aria-label="Download" className="outline-none on-fern flex flex-col gap-3 bg-fern px-6 py-5 text-white">
       {mp4.state === "waiting" && (
         <button type="button" className="button-solid bg-white text-ink" onClick={ask}>
           {isTrimmed(trim) ? "Download trimmed MP4" : "Download MP4"}
         </button>
       )}
-      {mp4.state === "working" && <Progress fraction={mp4.fraction} onCancel={quick ? undefined : cancel} />}
+      {mp4.state === "working" && <ExportProgress noun="MP4" fraction={mp4.fraction} onCancel={quick ? undefined : cancel} />}
       {mp4.state === "ready" && (
         <a ref={link} className="button-solid bg-white text-ink" href={mp4.url} download={fileNameFor(named, "mp4")} onClick={() => setDownloaded(mp4.url)}>
           {downloaded === url ? "Download again" : isTrimmed(trim) ? "Download trimmed MP4" : "Download MP4"} ({formatBytes(mp4.file.size)})
@@ -91,7 +118,7 @@ export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: 
       {mp4.state === "failed" && (
         <div role="alert">
           <p className="mb-3 leading-normal">
-            {mp4.noSpace
+            {mp4.problem === "no-space"
               ? "There isn't enough space to make an MP4. Free some up and reload, or download the original files."
               : "Your browser couldn't make an MP4. You can download the original files instead."}
           </p>
@@ -102,29 +129,6 @@ export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: 
         </div>
       )}
     </section>
-  );
-}
-
-function Progress({ fraction, onCancel }: { fraction: number; onCancel: (() => void) | undefined }) {
-  const percent = Math.round(fraction * 100);
-  return (
-    <div>
-      <p className="mb-2 flex justify-between font-semibold">
-        <span>Making your MP4</span>
-        <span className="tabular-nums">{percent}%</span>
-      </p>
-      <div role="progressbar" aria-label="Making your MP4" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} className="h-5 bg-white/25">
-        <div className="h-full bg-white transition-[width] duration-300" style={{ width: `${percent}%` }} />
-      </div>
-      <div className="mt-2 flex items-center justify-between gap-3 text-sm">
-        <p>You can use other tabs while this finishes.</p>
-        {onCancel && (
-          <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
-      </div>
-    </div>
   );
 }
 

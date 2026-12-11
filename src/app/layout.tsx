@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/features/site/LogoMark";
+import { ToolMenu } from "@/features/site/ToolMenu";
 import "./globals.css";
 
 const archivo = localFont({
@@ -23,16 +25,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={archivo.variable}>
       <body className="font-sans">
         <header className="page-width">
-          <div className="flex items-center justify-between gap-4 border-b-2 border-ink py-4 short:py-2">
-            {/* Full page loads, so that they always lead to a start screen. */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b-2 border-ink py-4 max-sm:py-2 short:py-2">
+            {/* A full page load, so that it always leads to a start screen. */}
             <p className="text-[22px] leading-tight font-extrabold uppercase [font-stretch:75%]">
-              <a href="/">ScreenFern</a>
-            </p>
-            <nav aria-label="Tools" className="text-[15px] font-semibold">
-              <a className="-my-3 block py-3 hover:underline hover:underline-offset-4" href="/webcam-recorder/">
-                Webcam recorder
+              <a href="/" className="flex items-center gap-2">
+                <LogoMark className="size-7 shrink-0" />
+                ScreenFern
               </a>
-            </nav>
+            </p>
+            <ToolMenu />
           </div>
         </header>
         {children}

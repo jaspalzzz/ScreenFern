@@ -1,5 +1,6 @@
 "use client";
 
+import { useLeaveWarning } from "@/features/site/useLeaveWarning";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CapturedSources, RecordingSession, SessionEvents } from "@/lib/capture/session";
 import type { RecordingManifest } from "@/lib/storage/manifest";
@@ -126,12 +127,7 @@ export function useRecorder() {
   }, [finish, phase]);
 
   const recording = phase.name === "live" || phase.name === "finishing";
-  useEffect(() => {
-    if (!recording) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [recording]);
+  useLeaveWarning(recording);
 
   useWakeLock(phase.name === "live" && !phase.paused);
 

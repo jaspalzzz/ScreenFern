@@ -7,8 +7,8 @@ import { holdRecording } from "@/lib/storage/lock";
 import type { RecordingManifest } from "@/lib/storage/manifest";
 import { CameraOptions } from "./CameraOptions";
 import { DownloadPanel } from "./DownloadPanel";
-import { Player } from "./Player";
 import { RecordingList } from "./RecordingList";
+import { RecordingPlayer } from "./RecordingPlayer";
 import { useSavedRecordings } from "./useSavedRecordings";
 import { forgetStored, useStored } from "./useStored";
 
@@ -82,7 +82,7 @@ export function RecordingsView({ manifest, newId, downloadNow, look, onLookChang
           {closing ? (
             <p role="status" className="grid aspect-video place-items-center bg-surface">Deleting…</p>
           ) : (
-            <Player key={manifest.id} manifest={manifest} look={look} onLookChange={onLookChange} trim={trim} onTrimChange={setTrim} locked={locked} />
+            <RecordingPlayer key={manifest.id} manifest={manifest} look={look} onLookChange={onLookChange} trim={trim} onTrimChange={setTrim} locked={locked} />
           )}
           {hasCamera && <CameraOptions look={look} onLookChange={onLookChange} locked={locked} />}
         </div>

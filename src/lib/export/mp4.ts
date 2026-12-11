@@ -12,6 +12,7 @@ import {
   type VideoSample,
 } from "mediabunny";
 import { NO_TRIM, isTrimmed, type Trim } from "./trim";
+import { bitrateLike } from "./bitrate";
 import { OpusDecoder } from "./opus-decoder";
 import { CAMERA_BORDERS, coverCrop, placeCamera, type CameraLook } from "./camera-look";
 
@@ -21,7 +22,7 @@ registerDecoder(OpusDecoder);
  * A little above what is recorded, so joining the camera costs no visible quality. Stating any bitrate also matters for
  * speed: without one Chrome uses constant quality, whose encoder takes 5 to 12 seconds to start.
  */
-const VIDEO_BITRATE = 6_000_000;
+const RECORDING_BITRATE = 6_000_000;
 
 export interface CameraOverlay {
   file: Blob;
@@ -34,12 +35,14 @@ export interface Mp4Job {
   screen: Blob;
   camera?: CameraOverlay;
   trim?: Trim;
+  /** For videos not recorded here: matches how detailed they are. */
+  keepQuality?: boolean;
   destination: FileSystemFileHandle;
   onProgress?: (fraction: number) => void;
 }
 
 /** Writes an H.264/AAC MP4. Video that is already H.264 is copied, not re-encoded, unless the camera is drawn on it. */
-export async function exportMp4({ screen, camera, trim = NO_TRIM, destination, onProgress }: Mp4Job): Promise<void> {
+export async function exportMp4({ screen, camera, trim = NO_TRIM, keepQuality = false, destination, onProgress }: Mp4Job): Promise<void> {
   using input = new Input({ source: new BlobSource(screen), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
   if (!track) throw new Error("The recording has no picture");
@@ -48,8 +51,12 @@ export async function exportMp4({ screen, camera, trim = NO_TRIM, destination, o
   // A copy can only begin at certain frames, so it would hide what was trimmed off inside the file. Making the video
   // again leaves nothing of it behind.
   const remake = overlay !== null || trim.start > 0 || (await track.getCodec()) !== "avc";
+  const bitrate = remake && keepQuality ? bitrateLike(screen.size, (await track.computeDuration()) - (await track.getFirstTimestamp())) : RECORDING_BITRATE;
   // Even naming a bitrate makes Mediabunny give up copying.
-  const video: ConversionVideoOptions = remake ? { codec: "avc", bitrate: VIDEO_BITRATE, forceTranscode: true } : { codec: "avc" };
+  const video: ConversionVideoOptions = remake ? { codec: "avc", bitrate, forceTranscode: true } : { codec: "avc" };
+  // H.264 cannot have an odd number of pixels across or down, so leave the last one off.
+  const [width, height] = [await track.getDisplayWidth(), await track.getDisplayHeight()];
+  if (remake && (width % 2 === 1 || height % 2 === 1)) video.crop = { left: 0, top: 0, width: width - (width % 2), height: height - (height % 2) };
   if (overlay) video.process = (sample) => overlay.draw(sample);
 
   const output = new Output({
@@ -66,7 +73,9 @@ export async function exportMp4({ screen, camera, trim = NO_TRIM, destination, o
       copy: { boundaryPolicy: "shrink" },
       showWarnings: false,
     });
-    const lost = conversion.discardedTracks.map((d) => `${d.track.type}: ${d.reason}`);
+    // Some phones add a second sound track that no browser understands. Only losing all the sound, or the picture, matters.
+    const missing = conversion.discardedTracks.filter(({ track }) => !conversion.utilizedTracks.some(({ type }) => type === track.type));
+    const lost = missing.map((d) => `${d.track.type}: ${d.reason}`);
     if (!conversion.isValid || lost.length > 0) throw new Error(`This browser cannot make the MP4 (${lost.join(", ")})`);
     conversion.onProgress = (fraction) => onProgress?.(fraction);
     await conversion.execute();

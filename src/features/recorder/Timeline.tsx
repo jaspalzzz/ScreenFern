@@ -9,6 +9,7 @@ const TRIM_STEP_SECONDS = 0.1;
 const BIG_TRIM_STEP_SECONDS = 1;
 
 interface TimelineProps {
+  noun: "recording" | "video";
   time: number;
   length: number;
   trim: Trim;
@@ -18,7 +19,7 @@ interface TimelineProps {
 }
 
 /** Where playback is, with a handle at each end of the part that will be kept. */
-export function Timeline({ time, length, trim, locked, onSeek, onTrimChange }: TimelineProps) {
+export function Timeline({ noun, time, length, trim, locked, onSeek, onTrimChange }: TimelineProps) {
   const bar = useRef<HTMLDivElement>(null);
   const { start, end } = keptPart(trim, length);
   const percent = (seconds: number) => `${length > 0 ? (100 * Math.min(seconds, length)) / length : 0}%`;
@@ -42,7 +43,7 @@ export function Timeline({ time, length, trim, locked, onSeek, onTrimChange }: T
         <div aria-hidden="true" className="absolute top-2 bottom-2 bg-fern" style={{ left: percent(start), right: `calc(100% - ${percent(end)})` }} />
         <input
           type="range"
-          aria-label="Place in the recording"
+          aria-label={`Place in the ${noun}`}
           aria-valuetext={`${formatTime(time)} of ${formatTime(length)}`}
           className="timeline absolute inset-0 h-full w-full"
           min={0}

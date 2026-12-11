@@ -114,7 +114,7 @@ function Choice({ name, checked, onChoose, children }: { name: string; checked: 
   return (
     <label className="has-focus-visible:outline-3 has-focus-visible:outline-offset-2 relative">
       <input type="radio" name={name} className="peer absolute inset-0 opacity-0" checked={checked} onChange={onChoose} />
-      <span className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 border-2 border-current/25 px-2.5 py-1.5 text-[13px] leading-none font-semibold transition-colors peer-checked:border-current hover:border-current">
+      <span className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 border-2 border-current/60 px-2.5 py-1.5 text-[13px] leading-none font-semibold transition-colors peer-checked:border-current hover:border-current">
         {children}
       </span>
     </label>

@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CameraLook } from "@/lib/export/camera-look";
 import { NO_TRIM, isTrimmed, keptPart, withEnd, withStart, type Trim } from "@/lib/export/trim";
-import type { RecordingManifest } from "@/lib/storage/manifest";
 import { formatExact, formatTime } from "./format";
 import { Timeline } from "./Timeline";
-import { UNREADABLE, useSourceUrl } from "./useSourceUrl";
+import { UNREADABLE } from "./useSourceUrl";
 import { CameraOnVideo, VideoFrame, type FrameSize } from "./VideoFrame";
 
 /** The camera may run this far from the screen before it is pulled back into step. */
@@ -19,22 +18,35 @@ const FIND_LENGTH_TIMEOUT_MS = 5000;
 
 const TEXT_BUTTON = "min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50";
 
-interface PlayerProps {
-  manifest: RecordingManifest;
+/** A camera video, played on top of the main one. */
+export interface PlayerCamera {
+  url: string | null;
+  /** How much later than the main video it started; negative when it started first. */
+  delaySeconds: number;
   look: CameraLook;
   onLookChange: (look: CameraLook) => void;
+}
+
+interface PlayerProps {
+  /** What to call the thing being played. */
+  noun: "recording" | "video";
+  /** Null while it is being read. */
+  url: string | null;
+  /** How long it is, when that is known beforehand. */
+  seconds?: number;
+  camera?: PlayerCamera;
   trim: Trim;
   onTrimChange: (trim: Trim) => void;
   locked: boolean;
+  /** Told its length as soon as the browser works it out. */
+  onLength?: (seconds: number) => void;
+  /** Told when this browser cannot show it. */
+  onBroken?: () => void;
 }
 
-/** Plays a recording with its camera on top, looking as the MP4 will. */
-export function Player({ manifest, look, onLookChange, trim, onTrimChange, locked }: PlayerProps) {
-  const screen = manifest.sources.find((s) => s.kind === "screen");
-  const camera = manifest.sources.find((s) => s.kind === "camera");
-  const screenUrl = useSourceUrl(manifest.id, screen?.fileName);
-  const cameraUrl = useSourceUrl(manifest.id, camera?.fileName);
-  const delay = screen && camera ? (camera.startOffsetMs - screen.startOffsetMs) / 1000 : 0;
+/** Plays a video, with its camera on top if it has one, looking as the MP4 will. */
+export function Player({ noun, url, seconds = 0, camera, trim, onTrimChange, locked, onLength, onBroken }: PlayerProps) {
+  const delay = camera?.delaySeconds ?? 0;
 
   const wrapper = useRef<HTMLDivElement>(null);
   const screenVideo = useRef<HTMLVideoElement>(null);
@@ -46,10 +58,20 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
-  const [length, setLength] = useState((manifest.durationMs ?? 0) / 1000);
+  const [length, setLength] = useState(seconds);
+
+  const learnLength = (found: number) => {
+    setLength(found);
+    onLength?.(found);
+  };
+  const giveUp = () => {
+    setBroken(true);
+    onBroken?.();
+  };
+
 
   const { start, end } = keptPart(trim, length);
-  /** Some recovered recordings never reveal how long they are. They still play, but cannot be trimmed. */
+  /** Some videos, such as recovered recordings, never reveal how long they are. They still play, but cannot be trimmed. */
   const lengthKnown = length > 0;
 
   /** Puts the camera at the same moment as the screen. */
@@ -93,9 +115,11 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
   };
 
   const onScreenReady = async (video: HTMLVideoElement) => {
-    if (video.videoWidth > 0) setSize({ width: video.videoWidth, height: video.videoHeight });
+    // Sound alone, or a kind of picture this browser cannot show.
+    if (video.videoWidth === 0) return giveUp();
+    setSize({ width: video.videoWidth, height: video.videoHeight });
     await findLength(video);
-    if (Number.isFinite(video.duration)) setLength(video.duration);
+    if (Number.isFinite(video.duration)) learnLength(video.duration);
     setReady(true);
     if (playWhenReady.current) play();
   };
@@ -117,27 +141,27 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
     change?.catch((error: unknown) => console.warn("Full screen is not available", error));
   };
 
-  if (broken || screenUrl === UNREADABLE) {
+  if (broken || url === UNREADABLE) {
     return (
       <p role="alert" className="grid aspect-video place-items-center border-2 border-ink bg-surface p-4">
-        This recording couldn&apos;t be played.
+        This {noun} couldn&apos;t be played.
       </p>
     );
   }
   return (
     <div ref={wrapper} data-player className="on-fern flex flex-col border-2 border-ink bg-ink text-white">
       <VideoFrame size={size} className="aspect-video max-h-[max(220px,calc(100vh-383px))] w-full [:fullscreen>&]:max-h-none [:fullscreen>&]:aspect-auto [:fullscreen>&]:flex-1">
-        {screenUrl && (
+        {url && (
           <video
             ref={screenVideo}
-            src={screenUrl}
-            aria-label="Your recording"
+            src={url}
+            aria-label={`Your ${noun}`}
             className={`size-full cursor-pointer object-contain transition-opacity duration-300 ${ready ? "" : "opacity-0"}`}
             muted={muted}
             playsInline
             onLoadedMetadata={(event) => void onScreenReady(event.currentTarget)}
-            onDurationChange={({ currentTarget: { duration } }) => Number.isFinite(duration) && setLength(duration)}
-            onError={() => setBroken(true)}
+            onDurationChange={({ currentTarget: { duration } }) => Number.isFinite(duration) && learnLength(duration)}
+            onError={giveUp}
             onClick={toggle}
             onPlay={() => setPlaying(true)}
             onPause={() => {
@@ -147,11 +171,11 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
             onSeeked={syncCamera}
           />
         )}
-        {ready && cameraUrl && cameraUrl !== UNREADABLE && look.visible && (
-          <CameraOnVideo look={look} onLookChange={onLookChange} size={size} locked={locked}>
+        {ready && camera?.url && camera.url !== UNREADABLE && camera.look.visible && (
+          <CameraOnVideo look={camera.look} onLookChange={camera.onLookChange} size={size} locked={locked}>
             <video
               ref={cameraVideo}
-              src={cameraUrl}
+              src={camera.url}
               aria-label="Your camera"
               className="size-full object-cover"
               muted
@@ -168,7 +192,7 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
         )}
       </VideoFrame>
 
-      {lengthKnown && <Timeline time={time} length={length} trim={trim} locked={locked || !ready} onSeek={seek} onTrimChange={trimTo} />}
+      {lengthKnown && <Timeline noun={noun} time={time} length={length} trim={trim} locked={locked || !ready} onSeek={seek} onTrimChange={trimTo} />}
       <div className="flex flex-wrap items-center gap-x-1 px-2">
         <IconButton label={playing ? "Pause" : "Play"} onClick={toggle}>
           {playing ? <path d="M6 4h4v16H6zM14 4h4v16h-4z" /> : <path d="M6 3l15 9-15 9z" />}
@@ -177,7 +201,7 @@ export function Player({ manifest, look, onLookChange, trim, onTrimChange, locke
           {formatTime(time)}{lengthKnown && ` / ${formatTime(length)}`}
         </span>
         <div className="order-last flex min-h-11 flex-1 flex-wrap items-center gap-x-4 px-2 text-sm sm:order-none">
-          {ready && !lengthKnown && <span>This recording can&apos;t be trimmed, because its length is unknown.</span>}
+          {ready && !lengthKnown && <span>This {noun} can&apos;t be trimmed, because its length is unknown.</span>}
           {lengthKnown && (
             <>
               <button type="button" className={TEXT_BUTTON} disabled={locked || !ready || time <= start || time >= end} onClick={() => trimTo(withStart(trim, time, length))}>

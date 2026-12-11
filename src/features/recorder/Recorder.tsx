@@ -13,8 +13,8 @@ import { useRecordingsAddress } from "./useRecordingsAddress";
 import { useSources } from "./useSources";
 import { useStored } from "./useStored";
 
-/** The whole recorder. `about` and `ad` step aside once recording starts; the ad goes as soon as Start is pressed. */
-export function Recorder({ about, ad }: { about: ReactNode; ad: ReactNode }) {
+/** The whole recorder. `about` steps aside once recording starts. */
+export function Recorder({ about }: { about: ReactNode }) {
   const recorder = useRecorder();
   const sources = useSources();
   const { phase, review, reset } = recorder;
@@ -50,7 +50,6 @@ export function Recorder({ about, ad }: { about: ReactNode; ad: ReactNode }) {
         <Promises />
         {idle && <SavedHere onOpen={review} onDeleted={() => setSavedChanges((n) => n + 1)} />}
         {about}
-        {idle && ad}
       </>
     );
   }

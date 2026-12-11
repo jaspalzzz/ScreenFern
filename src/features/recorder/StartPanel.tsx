@@ -14,10 +14,10 @@ import { RecordingPicture } from "./RecordingPicture";
 const CHOOSE = "Choose what to share in your browser's window";
 
 const SOURCES = [
-  { key: "microphone", label: "Microphone" },
-  { key: "computerSound", label: "Computer sound" },
-  { key: "camera", label: "Camera" },
-] as const satisfies { key: keyof SessionOptions; label: string }[];
+  { key: "microphone", label: "Microphone", icon: "M9 4h6v10H9zM5 11a7 7 0 0014 0M12 18v3" },
+  { key: "computerSound", label: "Computer sound", icon: "M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.5 5a9 9 0 010 14" },
+  { key: "camera", label: "Camera", icon: "M3 6h12v12H3zM15 11l6-4v10l-6-4z" },
+] as const satisfies { key: keyof SessionOptions; label: string; icon: string }[];
 
 interface StartPanelProps {
   recorder: ReturnType<typeof useRecorder>;
@@ -32,7 +32,6 @@ interface StartPanelProps {
 export function StartPanel({ recorder, onStart, sources, savedChanges, look, onLookChange }: StartPanelProps) {
   const { phase } = recorder;
   const { support, options } = sources;
-  const [changing, setChanging] = useState(false);
 
   // Cancelling removes the button that had focus, so hand it back to Start.
   const startButton = useRef<HTMLButtonElement>(null);
@@ -51,7 +50,7 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
   return (
     <>
       {phase.name === "idle" && phase.problem && <Notice>{PROBLEM_TEXT[phase.problem]}</Notice>}
-      <div className="on-fern grid items-start gap-10 bg-fern px-5 py-6 text-white short:py-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:px-10 lg:py-8">
+      <div className="on-fern grid items-start gap-10 bg-fern px-5 py-6 text-white short:py-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:py-8">
         <div className="min-w-0">
         {phase.name === "no-sound" ? (
           <div role="alert">
@@ -90,7 +89,7 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
               ref={startButton}
               type="button"
               disabled={!idle}
-              className="button-solid flex min-h-[124px] w-full items-center justify-center gap-5 bg-white text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] text-ink disabled:opacity-70 max-sm:min-h-[92px] lg:min-h-[164px] short:min-h-[84px]"
+              className="button-solid flex min-h-[124px] w-full items-center justify-center gap-5 bg-white text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] text-ink disabled:opacity-70 max-sm:min-h-[92px] lg:min-h-[148px] short:min-h-[84px]"
               onClick={onStart}
             >
               <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-record ring-8 ring-record/15" />
@@ -105,39 +104,20 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
               </p>
             ) : (
               <>
-                <div className="mt-4 flex min-h-11 flex-wrap items-center gap-x-2.5">
-                  {changing ? (
-                    <fieldset className="mr-auto flex flex-wrap gap-x-7 gap-y-1">
-                      <legend className="sr-only">What to record with the screen</legend>
-                      {SOURCES.map(({ key, label }, i) => (
-                        <label key={key} className="flex min-h-11 items-center gap-2.5 text-[17px] font-semibold">
-                          <input
-                            type="checkbox"
-                            autoFocus={i === 0}
-                            className="size-5 accent-white"
-                            checked={options[key]}
-                            disabled={unavailable(key)}
-                            onChange={(event) => sources.set({ [key]: event.target.checked })}
-                          />
-                          {label}
-                          {unavailable(key) && <span className="font-normal">(not in this browser)</span>}
-                        </label>
-                      ))}
-                    </fieldset>
-                  ) : (
-                    SOURCES.map(({ key, label }) => (
-                      <span key={key}>
-                        {label} {options[key] ? "on" : unavailable(key) ? "not in this browser" : "off"}{" "}
-                        <span aria-hidden="true">·</span>
-                      </span>
-                    ))
-                  )}
-                  <button type="button" aria-expanded={changing} className="min-h-11 font-bold underline underline-offset-4" onClick={() => setChanging(!changing)}>
-                    {changing ? "Done" : "Change"}
-                    <span className="sr-only">{changing ? " choosing" : ""} what to record with the screen</span>
-                  </button>
-                </div>
-                {changing && options.camera && (
+                <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
+                  <legend className="sr-only">What to record with the screen</legend>
+                  {SOURCES.map(({ key, label, icon }) => (
+                    <SourceSwitch
+                      key={key}
+                      label={label}
+                      icon={icon}
+                      on={options[key]}
+                      unavailable={unavailable(key)}
+                      onChange={(on) => sources.set({ [key]: on })}
+                    />
+                  ))}
+                </fieldset>
+                {options.camera && (
                   <div className="mt-3">
                     <ShapePicker look={look} onLookChange={onLookChange} />
                   </div>
@@ -154,6 +134,49 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
   );
 }
 
+interface SourceSwitchProps {
+  label: string;
+  icon: string;
+  on: boolean;
+  unavailable: boolean;
+  onChange: (on: boolean) => void;
+}
+
+function SourceSwitch({ label, icon, on, unavailable, onChange }: SourceSwitchProps) {
+  return (
+    <label
+      className={`relative flex min-h-12 items-center gap-2 border-2 px-2.5 py-1.5 leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white ${
+        on ? "border-white" : "border-white/70"
+      }`}
+    >
+      <input
+        type="checkbox"
+        aria-label={label}
+        className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
+        checked={on}
+        disabled={unavailable}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5 shrink-0">
+        <path d={icon} />
+      </svg>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{label}</span>
+        <span className="block text-sm">{unavailable ? "Not in this browser" : on ? "On" : "Off"}</span>
+      </span>
+      {!unavailable && (
+        <span aria-hidden="true" className={`size-6 shrink-0 border-2 border-white ${on ? "bg-white text-fern" : ""}`}>
+          {on && (
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3" className="size-full">
+              <path d="M3 10l5 5 9-10" />
+            </svg>
+          )}
+        </span>
+      )}
+    </label>
+  );
+}
+
 function NotThisDevice() {
   const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
   const copy = () =>
@@ -166,7 +189,6 @@ function NotThisDevice() {
       <h2 className="text-xl font-bold">Recording needs a computer</h2>
       <p className="mt-2 mb-4 text-[15px] leading-normal">
         The browser on this device can&apos;t record the screen. Open ScreenFern on a laptop or desktop.
-        You can still <a className="font-semibold underline underline-offset-4" href="/webcam-recorder/">record your camera</a> here.
       </p>
       <button type="button" className="button-solid w-full bg-white text-ink" onClick={copy}>
         {copied === "yes" ? "Link copied" : "Copy the link"}

@@ -19,8 +19,6 @@ test.afterEach(() => expect(errors).toEqual([]));
 
 const startButton = (page: Page) => page.getByRole("button", { name: "Start recording" });
 
-const openOptions = (page: Page) => page.getByRole("button", { name: /^Change/ }).click();
-
 async function record(page: Page, seconds: number) {
   await startButton(page).click();
   await expect(page.getByRole("button", { name: "Stop and save" })).toBeVisible({ timeout: 15_000 });
@@ -109,7 +107,6 @@ test("Back leaves the recordings, and a second recording joins the list", async 
 
 test("plays the camera with the recording, in step, and the MP4 matches", async ({ page }) => {
   await page.goto("/");
-  await openOptions(page);
   await page.getByLabel("Camera", { exact: true }).check();
   await record(page, 6);
   await page.getByRole("button", { name: "Stop and save" }).click();
@@ -187,7 +184,7 @@ test("offers back a recording cut off by a closed tab", async ({ page, context }
   await page.close({ runBeforeUnload: false });
   const next = await context.newPage();
   await next.goto("/");
-  await expect(next.getByText("cut off before it finished")).toBeVisible();
+  await expect(next.getByText("recovered after being cut off")).toBeVisible();
   await next.getByRole("button", { name: /Open recording/ }).click();
   expect(Number((await downloadMp4(next)).format.duration)).toBeGreaterThan(3);
   // Pressing Download is no proof the file arrived, so the copy here must survive it.
@@ -278,7 +275,6 @@ for (const camera of [false, true]) {
       };
     });
     await page.goto("/");
-    await openOptions(page);
     await page.getByLabel("Computer sound").uncheck();
     if (camera) await page.getByLabel("Camera", { exact: true }).check();
     await record(page, 8);
@@ -381,7 +377,6 @@ for (const [width, height] of [[1366, 640], [853, 480], [1920, 1080], [1280, 720
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const lines = await page.getByRole("heading", { level: 1 }).evaluate((h) => Math.round(h.clientHeight / Number.parseFloat(getComputedStyle(h).lineHeight)));
     if (width >= 768) expect(lines).toBe(1);
-    await openOptions(page);
     await page.getByLabel("Camera", { exact: true }).check();
     if (width >= 768 || height >= 844) await expect(startButton(page)).toBeInViewport({ ratio: 1 });
   });
@@ -393,7 +388,6 @@ test("gives up with a reason when nothing can be seen", async ({ page }) => {
     navigator.mediaDevices.getDisplayMedia = async () => document.createElement("canvas").captureStream(0);
   });
   await page.goto("/");
-  await openOptions(page);
   await page.getByLabel("Computer sound").uncheck();
   await startButton(page).click();
   await expect(page.getByText("No picture came from what you shared")).toBeVisible({ timeout: 20_000 });
@@ -415,7 +409,6 @@ async function shareColours(page: Page) {
     };
   });
   await page.goto("/");
-  await openOptions(page);
   await page.getByLabel("Computer sound").uncheck();
 }
 
@@ -623,16 +616,15 @@ test("floating controls pause and stop the recording", async ({ page, context })
   await expect.poll(() => small.isClosed()).toBe(true);
 });
 
-test("the options stay away until asked for, and are remembered", async ({ page }) => {
+test("the options sit below Start, and are remembered", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("checkbox")).toHaveCount(0);
-  const before = await startButton(page).boundingBox();
-  await openOptions(page);
-  await page.getByLabel("Microphone").uncheck();
-  expect((await startButton(page).boundingBox())!.y).toBe(before!.y);
-  await page.getByRole("button", { name: /^Done/ }).click();
-  await expect(page.getByText("Microphone off")).toBeVisible();
+  const start = (await startButton(page).boundingBox())!;
+  const microphone = page.getByLabel("Microphone");
+  await expect(microphone).toBeChecked();
+  expect((await microphone.boundingBox())!.y).toBeGreaterThan(start.y + start.height);
+  await microphone.uncheck();
+  expect((await startButton(page).boundingBox())!.y).toBe(start.y);
   await page.waitForTimeout(500);
   await page.reload();
-  await expect(page.getByText("Microphone off")).toBeVisible();
+  await expect(microphone).not.toBeChecked();
 });

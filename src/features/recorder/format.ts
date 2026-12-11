@@ -15,6 +15,13 @@ export function formatExact(totalSeconds: number): string {
   return `${formatTime(tenths / 10)}.${tenths % 10}`;
 }
 
+/** Reads a time typed as "1:04.5", "64.5" or "1:01:04". Null when it is not one. */
+export function parseTime(text: string): number | null {
+  const typed = text.trim().replace(",", ".");
+  if (!/^(\d+:){0,2}\d+(\.\d*)?$/.test(typed)) return null;
+  return typed.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
   if (bytes >= 1e6) return `${Math.round(bytes / 1e6)} MB`;

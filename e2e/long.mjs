@@ -25,7 +25,6 @@ const memory = async () => {
   return JSON.stringify(used);
 };
 await p.goto(process.env.BASE_URL ?? "http://localhost:3210/");
-await p.getByRole("button", { name: /^Change/ }).click();
 await p.getByLabel("Camera", { exact: true }).check();
 await p.getByRole("button", { name: "Start recording" }).click();
 await p.getByRole("button", { name: "Stop and save" }).waitFor({ timeout: 15000 });

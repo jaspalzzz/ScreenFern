@@ -21,17 +21,21 @@ interface RecordingListProps {
 
 export function RecordingList({ recordings, ...rest }: RecordingListProps) {
   return (
-    <ul className={rest.asCards ? "grid gap-6 sm:grid-cols-2 md:grid-cols-3" : "border-b-2 border-ink"}>
+    <ul className={rest.asCards ? (recordings.length > 1 ? "grid gap-6 sm:grid-cols-2 md:grid-cols-3" : "border-b-2 border-ink") : "border-b-2 border-ink"}>
       {recordings.map((recording) => (
-        <Item key={recording.id} recording={recording} {...rest} />
+        <Item key={recording.id} recording={recording} alone={rest.asCards && recordings.length === 1} {...rest} />
       ))}
     </ul>
   );
 }
 
-type ItemProps = Omit<RecordingListProps, "recordings"> & { recording: SavedRecording };
+type ItemProps = Omit<RecordingListProps, "recordings"> & {
+  recording: SavedRecording;
+  /** The only card, so it lies along the page rather than leave most of it empty. */
+  alone?: boolean;
+};
 
-function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, locked, onOpen, onDownload, onRename, onRemove }: ItemProps) {
+function Item({ recording: { id, manifest, bytes }, asCards, alone, openId, newId, locked, onOpen, onDownload, onRename, onRemove }: ItemProps) {
   const [doing, setDoing] = useState<"nothing" | "deleting" | "renaming">("nothing");
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -50,7 +54,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, lock
     !asCards && length,
     manifest?.name !== undefined && formatDate(manifest.createdAt),
     bytes > 0 && formatBytes(bytes),
-    manifest?.status === "recording" && "cut off before it finished",
+    manifest?.status === "recording" && "recovered after being cut off",
   ].filter(Boolean);
 
   const attempt = (action: Promise<void>, failure: string) =>
@@ -61,7 +65,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, lock
     });
 
   const picture = (
-    <span className={`relative block aspect-video shrink-0 overflow-hidden bg-ink ${asCards ? "w-full border border-rule" : "w-24"}`}>
+    <span className={`relative block aspect-video shrink-0 overflow-hidden bg-ink ${asCards ? `w-full border border-rule ${alone ? "sm:w-72" : ""}` : "w-24"}`}>
       {manifest && <Thumbnail manifest={manifest} />}
       {asCards && length && <span className="absolute right-2 bottom-2 bg-ink px-1.5 text-xs font-semibold text-white">{length}</span>}
     </span>
@@ -81,7 +85,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, lock
       {words}
     </>
   );
-  const layout = asCards ? "block w-full space-y-2.5 pt-3 text-left" : "flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left";
+  const layout = alone ? "flex min-w-0 flex-1 gap-x-6 gap-y-2.5 py-3 text-left max-sm:flex-col sm:items-center" : asCards ? "block w-full space-y-2.5 pt-3 text-left" : "flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left";
 
   if (doing === "deleting") {
     return (
@@ -111,7 +115,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, lock
   }
   return (
     <li className={`border-t-2 border-ink transition-colors ${asCards ? "flex flex-col" : id === openId ? "bg-surface" : "hover:bg-surface"}`}>
-      <div className={asCards ? "flex flex-1 flex-col justify-between" : "flex items-center"}>
+      <div className={alone ? "flex gap-x-4 max-sm:flex-col sm:items-center" : asCards ? "flex flex-1 flex-col justify-between" : "flex items-center"}>
         {manifest ? (
           <button type="button" disabled={locked} aria-current={id === openId || undefined} className={layout} onClick={() => onOpen(manifest)}>
             {summary}
@@ -120,7 +124,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, openId, newId, lock
         ) : (
           <div className={layout}>{summary}</div>
         )}
-        <div className={`flex items-center ${asCards ? "mt-2" : ""}`}>
+        <div className={`flex items-center ${alone ? "gap-x-1 max-sm:mb-3" : asCards ? "mt-2" : ""}`}>
           {manifest && onDownload && (
             <button type="button" aria-label={`Download: ${name}`} className="button-line mr-auto px-4 py-2 text-[15px]" onClick={() => onDownload(manifest)}>
               Download

@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { supportsAac } from "../capture/support";
 import type { CameraOverlay } from "./mp4";
+import type { GifOptions } from "./gif/gif";
 import type { Trim } from "./trim";
 
 declare const self: DedicatedWorkerGlobalScope;
@@ -9,6 +10,9 @@ export interface ExportRequest {
   screen: Blob;
   camera?: CameraOverlay;
   trim?: Trim;
+  keepQuality?: boolean;
+  /** Makes a GIF of the screen video instead of an MP4. */
+  gif?: GifOptions;
   destination: FileSystemFileHandle;
 }
 
@@ -26,8 +30,15 @@ const post = (message: ExportMessage) => self.postMessage(message);
 
 self.onmessage = async (event: MessageEvent<ExportRequest>) => {
   try {
-    const { exportMp4 } = await loadExporter();
-    await exportMp4({ ...event.data, onProgress: (fraction) => post({ type: "progress", fraction }) });
+    const onProgress = (fraction: number) => post({ type: "progress", fraction });
+    const { gif, screen, trim, destination } = event.data;
+    if (gif) {
+      const { exportGif } = await import("./gif/gif");
+      await exportGif({ video: screen, trim, options: gif, destination, onProgress });
+    } else {
+      const { exportMp4 } = await loadExporter();
+      await exportMp4({ ...event.data, onProgress });
+    }
     post({ type: "done" });
   } catch (error) {
     const e = error instanceof Error ? error : new Error(String(error));

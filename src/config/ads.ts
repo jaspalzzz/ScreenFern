@@ -8,11 +8,18 @@ interface AdSettings {
   minHeight: number;
 }
 
-export type AdPlace = "homeEnd";
+export type AdPlace = "trimmerMiddle" | "trimmerEnd" | "converterMiddle" | "converterEnd" | "gifMiddle" | "gifEnd";
 
 export const AD_PLACES: Record<AdPlace, AdSettings> = {
-  /** Below "How it works" on the home page. CLAUDE.md rule 5 keeps the home page free of ads, so leave this off. */
-  homeEnd: { unit: null, minHeight: 280 },
+  /** Between "How it works" and "Good to know", well below the trimmer itself. */
+  trimmerMiddle: { unit: null, minHeight: 280 },
+  trimmerEnd: { unit: null, minHeight: 280 },
+  /** The same two places on WebM to MP4. */
+  converterMiddle: { unit: null, minHeight: 280 },
+  converterEnd: { unit: null, minHeight: 280 },
+  /** And on Video to GIF. */
+  gifMiddle: { unit: null, minHeight: 280 },
+  gifEnd: { unit: null, minHeight: 280 },
 };
 
 /** `NEXT_PUBLIC_AD_PREVIEW=1 npm run dev` shows grey boxes in every place, to check the layout with ads in it. */
