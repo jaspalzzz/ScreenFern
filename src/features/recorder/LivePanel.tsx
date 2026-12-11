@@ -60,7 +60,7 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
             onStop={onStop}
           />
           {open && (
-            <button type="button" className="mt-2 min-h-11 text-sm font-semibold underline underline-offset-4" onClick={floating ? close : open}>
+            <button type="button" className="mt-4 mb-2 button-line min-h-11 w-full px-4 py-1.5 text-[15px]" onClick={floating ? close : open}>
               {floating ? "Close the small window" : "Keep these controls on top"}
             </button>
           )}

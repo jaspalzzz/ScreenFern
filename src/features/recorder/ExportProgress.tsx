@@ -18,7 +18,7 @@ export function ExportProgress({ noun, fraction, onCancel }: ExportProgressProps
       <div className="mt-2 flex items-center justify-between gap-3 text-sm">
         <p>You can use other tabs while this finishes.</p>
         {onCancel && (
-          <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={onCancel}>
+          <button type="button" className="button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={onCancel}>
             Cancel
           </button>
         )}

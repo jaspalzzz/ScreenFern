@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChooseButton, FileDrop, useDroppedFiles } from "@/features/files/FilePicker";
+import { ConvertPicture } from "@/features/files/pictures";
 import { useFileTools } from "@/features/files/useFileTools";
 import { Notice } from "@/features/recorder/Notice";
 import { Promises } from "@/features/recorder/Promises";
@@ -71,7 +72,7 @@ export function WebmConverter() {
         <Notice>This browser can&apos;t make an MP4. Try the latest Chrome or Firefox.</Notice>
       ) : !started ? (
         <div ref={picker}>
-          <FileDrop over={over} hint="Or drop some anywhere on this page." label="WebM videos" accept={WEBM_FILES} multiple onFiles={add}>
+          <FileDrop picture={<ConvertPicture />} over={over} hint="Or drop some anywhere on this page." label="WebM videos" accept={WEBM_FILES} multiple onFiles={add}>
             Choose WebM videos
           </FileDrop>
         </div>

@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3210/";
 const b = await chromium.launch({ channel: "chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
-const p = await (await b.newContext({ viewport: { width: 640, height: 900 }, deviceScaleFactor: 2 })).newPage();
+const p = await (await b.newContext({ viewport: { width: 860, height: 900 }, deviceScaleFactor: 2 })).newPage();
 // Chrome makes the WebP itself, so nothing else needs installing.
 const take = async (name, target) => {
   const png = (await target.screenshot()).toString("base64");
@@ -22,7 +22,7 @@ const take = async (name, target) => {
 
 await p.goto(BASE);
 await p.waitForTimeout(1500);
-await take("start", p.locator(".bg-fern.on-fern").first());
+await take("start", p.locator("[data-start]"));
 
 await p.evaluate(() => {
   const real = MediaDevices.prototype.getDisplayMedia;
@@ -32,8 +32,9 @@ await p.evaluate(() => {
 });
 await p.getByRole("button", { name: "Start recording" }).click();
 await p.getByRole("alert").getByText("isn't being shared").waitFor();
-await take("no-sound", p.locator(".bg-fern.on-fern").first());
+await take("no-sound", p.locator("[data-start]"));
 
+await p.setViewportSize({ width: 640, height: 900 });
 await p.goto(BASE);
 await p.getByLabel("Camera", { exact: true }).check();
 await p.getByRole("button", { name: "Start recording" }).click();

@@ -23,6 +23,8 @@ export interface Clip {
 
 interface ClipToolProps {
   heading: ReactNode;
+  /** A drawing of what the page does. */
+  picture: ReactNode;
   /** Says why this browser cannot do it, when it can't. */
   unusable: string | null;
   /** The part to begin with. Everything, unless told otherwise. */
@@ -34,7 +36,7 @@ interface ClipToolProps {
 }
 
 /** A page that opens one video, lets part of it be chosen, and makes something from that. */
-export function ClipTool({ heading, unusable, firstTrim, settings, children }: ClipToolProps) {
+export function ClipTool({ heading, picture, unusable, firstTrim, settings, children }: ClipToolProps) {
   /** `opening` counts up, so that the same file chosen twice starts afresh. */
   const [chosen, setChosen] = useState<{ file: File; opening: number } | null>(null);
   const [failedName, setFailedName] = useState<string | null>(null);
@@ -83,7 +85,7 @@ export function ClipTool({ heading, unusable, firstTrim, settings, children }: C
           {children}
         </ClipEditor>
       ) : (
-        <FileDrop over={over} hint="Or drop one anywhere on this page." label="Video" accept={VIDEO_FILES} onFiles={open}>
+        <FileDrop picture={picture} over={over} hint="Or drop one anywhere on this page." label="Video" accept={VIDEO_FILES} onFiles={open}>
           Choose a video
         </FileDrop>
       )}

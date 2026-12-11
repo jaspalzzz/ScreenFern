@@ -25,7 +25,7 @@ export function TimeField({ label, seconds, disabled, onChange }: TimeFieldProps
         type="text"
         autoComplete="off"
         disabled={disabled}
-        className="mt-1 block min-h-11 w-full border-2 border-ink px-3 text-base font-normal tabular-nums disabled:opacity-50"
+        className="mt-1 block min-h-11 w-full rounded-[10px] border-2 border-ink px-3 text-base font-normal tabular-nums disabled:opacity-50"
         value={draft ?? formatExact(seconds)}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}

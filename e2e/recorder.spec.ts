@@ -616,12 +616,12 @@ test("floating controls pause and stop the recording", async ({ page, context })
   await expect.poll(() => small.isClosed()).toBe(true);
 });
 
-test("the options sit below Start, and are remembered", async ({ page }) => {
+test("the options sit beside Start, never move it, and are remembered", async ({ page }) => {
   await page.goto("/");
   const start = (await startButton(page).boundingBox())!;
   const microphone = page.getByLabel("Microphone");
   await expect(microphone).toBeChecked();
-  expect((await microphone.boundingBox())!.y).toBeGreaterThan(start.y + start.height);
+  expect((await microphone.boundingBox())!.x).toBeGreaterThan(start.x + start.width);
   await microphone.uncheck();
   expect((await startButton(page).boundingBox())!.y).toBe(start.y);
   await page.waitForTimeout(500);

@@ -55,6 +55,10 @@ test("shows the camera first, then records, saves and downloads an MP4", async (
   await button(page, "Resume").click();
   await button(page, "Stop and save").click();
   await expect(page.getByText(/^Recording saved/)).toBeVisible();
+  // On a phone, the button must not squeeze the words into a thin column.
+  await page.setViewportSize({ width: 360, height: 640 });
+  expect((await page.getByText(/^Recording saved/).boundingBox())!.width).toBeGreaterThan(180);
+  await page.setViewportSize({ width: 1366, height: 640 });
   // The camera goes off as soon as the recording ends.
   expect(await liveTracks(page)).toBe(0);
   await expect(page.getByRole("heading", { name: "Your camera", exact: true })).toBeHidden();

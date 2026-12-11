@@ -155,7 +155,7 @@ function CameraOff({ opening }: { opening: boolean }) {
 }
 
 const BIG_BUTTON =
-  "button-solid flex min-h-[92px] w-full items-center justify-center gap-5 bg-white text-[26px] leading-none font-extrabold [font-stretch:80%] text-ink disabled:opacity-70";
+  "button-solid button-main flex min-h-[92px] w-full items-center justify-center gap-5 text-[26px] leading-none font-extrabold [font-stretch:80%] disabled:opacity-70";
 
 interface ReadyProps {
   cam: ReturnType<typeof useWebcam>;
@@ -230,7 +230,7 @@ function Ready({ cam, idle, onStart, savedChanges }: ReadyProps) {
       </fieldset>
       {!facesAway(on.picture) && <p className="mt-3 text-sm leading-normal">You see yourself as in a mirror. Your video is saved the right way round.</p>}
       <p className="mt-1 text-sm">
-        <button type="button" className="min-h-11 font-semibold underline underline-offset-4" disabled={!idle} onClick={cam.turnOff}>
+        <button type="button" className="button-line min-h-11 px-4 py-1.5 text-[15px]" disabled={!idle} onClick={cam.turnOff}>
           Turn off camera
         </button>
       </p>
@@ -252,7 +252,7 @@ function Picker({ label, value, options, onChange }: PickerProps) {
   return (
     <label className="block text-sm font-semibold">
       {label}
-      <select className="mt-1 block min-h-11 w-full border-2 border-white bg-fern px-2 text-base font-normal text-white" value={value} onChange={(event) => onChange(event.target.value)}>
+      <select className="mt-1 block min-h-11 w-full rounded-[10px] border-2 border-white bg-fern px-2 text-base font-normal text-white" value={value} onChange={(event) => onChange(event.target.value)}>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

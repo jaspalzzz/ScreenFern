@@ -179,7 +179,7 @@ function RenameForm({ name, onSave, onCancel }: { name: string; onSave: (name: s
           maxLength={MAX_NAME_LENGTH}
           value={typed}
           placeholder="Leave empty to use the date"
-          className="mt-1 block w-full border-2 border-ink bg-white px-3 py-2 text-base font-normal"
+          className="mt-1 block w-full rounded-[10px] border-2 border-ink bg-white px-3 py-2 text-base font-normal"
           onChange={(event) => setTyped(event.target.value)}
         />
       </label>

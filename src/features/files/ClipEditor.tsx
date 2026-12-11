@@ -58,7 +58,7 @@ export function ClipEditor({ file, locked, firstTrim, onBusy, onBroken, onChoose
         </p>
         {children({ file, trim, length, locked, onBusy })}
         <ChooseButton
-          className="mt-3 min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50"
+          className="mt-3 button-line min-h-11 px-4 py-1.5 text-[15px]"
           label="Video"
           accept={VIDEO_FILES}
           disabled={locked}

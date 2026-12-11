@@ -22,13 +22,13 @@ export function SuccessBanner({ manifest, detail, onRecordAgain }: { manifest: R
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-10 shrink-0" fill="none" stroke="currentColor" strokeWidth="3">
         <path className="draw-in" pathLength="1" d="M4 13l5 5L20 6" />
       </svg>
-      <p className="min-w-0 flex-1 leading-snug">
+      <p className="min-w-0 flex-1 leading-snug max-sm:basis-[60%]">
         <strong className="block text-xl">
           Recording saved{manifest.durationMs !== undefined && ` · ${formatTime(manifest.durationMs / 1000)}`}
         </strong>
         {detail && `${detail} `}It&apos;s in your list of recordings. Download the MP4 to keep it as a file.
       </p>
-      <button type="button" className="button-line ml-auto shrink-0 py-2" onClick={onRecordAgain}>
+      <button type="button" className="button-line ml-auto shrink-0 py-2 max-sm:w-full" onClick={onRecordAgain}>
         Record again
       </button>
     </div>

@@ -64,7 +64,7 @@ function Choices<T extends string>({ name, labels, value, onChange }: ChoicesPro
   return (
     <fieldset className="min-w-0">
       <legend className="mb-1 text-sm font-semibold">{name}</legend>
-      <div className="flex border-2 border-ink">
+      <div className="flex overflow-hidden rounded-[10px] border-2 border-ink">
         {(Object.keys(labels) as T[]).map((option) => (
           <label key={option} className="relative flex-1 has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
             <input type="radio" name={name} className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={value === option} onChange={() => onChange(option)} />

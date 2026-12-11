@@ -40,12 +40,12 @@ export function ConversionRow({ id, file, go, downloadNow, onFinished, onRemove 
   }, [id, onFinished, over]);
 
   return (
-    <li className="grid gap-x-6 gap-y-2 border-t-2 border-white py-4 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center">
+    <li className="grid gap-x-6 gap-y-2 border-t border-white/50 py-4 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center">
       <div className="min-w-0">
         <p className="truncate font-bold" title={file.name}>{file.name}</p>
         <p className="flex flex-wrap items-center gap-x-4 text-sm">
           {formatBytes(file.size)}
-          <button type="button" aria-label={`Remove ${file.name}`} className="min-h-11 font-semibold underline underline-offset-4" onClick={onRemove}>
+          <button type="button" aria-label={`Remove ${file.name}`} className="button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={onRemove}>
             Remove
           </button>
         </p>

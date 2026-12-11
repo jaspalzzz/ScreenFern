@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipTool } from "@/features/files/ClipTool";
+import { TrimPicture } from "@/features/files/pictures";
 import { useFileTools } from "@/features/files/useFileTools";
 import { TrimDownload } from "./TrimDownload";
 
@@ -9,6 +10,7 @@ export function VideoTrimmer() {
   const { mp4 } = useFileTools();
   return (
     <ClipTool
+      picture={<TrimPicture />}
       heading={
         <>
           Trim a video. <br className="md:hidden" />

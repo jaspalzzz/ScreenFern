@@ -22,7 +22,7 @@ export function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingM
           Your recordings ({saved.length})
         </h2>
         {saved.length > SHOWN_AT_START && newest && (
-          <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => onOpen(newest)}>
+          <button type="button" className="button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={() => onOpen(newest)}>
             See all
           </button>
         )}

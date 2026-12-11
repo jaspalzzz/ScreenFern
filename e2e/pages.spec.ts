@@ -76,3 +76,16 @@ test("what a file tool left behind is gone once a page opens later", async ({ pa
   await page.goto("/about/");
   await expect.poll(count).toBe(0);
 });
+
+test("the demo video is fetched only when someone asks to watch it", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => request.url().endsWith(".mp4") && asked.push(request.url()));
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Play 37/ }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  expect(asked).toEqual([]);
+  await page.getByRole("button", { name: /^Play 37/ }).click();
+  const video = page.getByLabel("ScreenFern from start to finish");
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+  await expect(video).toBeFocused();
+});

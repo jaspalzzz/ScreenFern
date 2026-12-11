@@ -39,6 +39,15 @@
   }
 }
 
+/* A heading inside a page. */
+@utility subhead {
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
 @utility page-width {
   max-width: 1200px;
   margin-inline: auto;
@@ -52,36 +61,76 @@
   text-wrap: balance;
 }
 
+/* Stands up from the page, and goes down when pressed. */
 @utility button-solid {
+  border-radius: 10px;
   border: 2px solid transparent;
   padding: 13px 22px;
   font-weight: 700;
   text-align: center;
-  transition: opacity 150ms, transform 100ms;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.3), 0 7px 14px rgb(0 0 0 / 0.2);
+  transition: transform 120ms, box-shadow 120ms;
 
   &:hover:not(:disabled) {
-    opacity: 0.88;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.3), 0 10px 18px rgb(0 0 0 / 0.24);
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(3px);
+    box-shadow: 0 0 0 rgb(0 0 0 / 0.3), 0 2px 4px rgb(0 0 0 / 0.2);
+  }
+
+  &:disabled {
+    box-shadow: none;
+  }
+}
+
+/* The one button a page is for. Goes with button-solid. */
+@utility button-main {
+  background: linear-gradient(#fff, #eef2ef);
+  color: var(--color-ink);
+  border-radius: 14px;
+  box-shadow: 0 7px 0 #0f4a2d, 0 16px 26px rgb(0 0 0 / 0.32);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 0 #0f4a2d, 0 20px 30px rgb(0 0 0 / 0.36);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(6px);
+    box-shadow: 0 1px 0 #0f4a2d, 0 3px 8px rgb(0 0 0 / 0.3);
+  }
+
+  &:disabled {
+    box-shadow: none;
   }
 }
 
 /* Outlined, in whatever colour the text is. */
 @utility button-line {
+  border-radius: 10px;
   border: 2px solid;
   padding: 13px 22px;
   font-weight: 700;
   text-align: center;
-  transition: opacity 150ms, transform 100ms;
+  box-shadow: 0 3px 0 color-mix(in srgb, currentColor 55%, transparent);
+  transition: transform 120ms, box-shadow 120ms;
 
   &:hover:not(:disabled) {
-    opacity: 0.88;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 color-mix(in srgb, currentColor 55%, transparent);
   }
 
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    box-shadow: none;
+    opacity: 0.5;
   }
 }
 
@@ -98,20 +147,6 @@
 
 @utility pulse {
   animation: pulse 1.6s ease-in-out infinite;
-}
-
-/* The sample recording's bar filling, one piece at a time. Full from then on. */
-@utility strip-fill {
-  animation: strip-fill 18s -13.5s steps(30);
-}
-
-@keyframes strip-fill {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
 }
 
 @keyframes rise-in {
@@ -198,7 +233,7 @@
   }
 
   & ul {
-    list-style: square;
+    list-style: disc;
   }
 
   & li + li {

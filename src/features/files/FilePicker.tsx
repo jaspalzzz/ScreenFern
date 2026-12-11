@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type DragEvent as ReactDragEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent as ReactDragEvent, type ReactNode } from "react";
 
 const hasFiles = (event: DragEvent | ReactDragEvent) => event.dataTransfer?.types.includes("Files") ?? false;
 
@@ -73,13 +73,14 @@ export function ChooseButton({ className, disabled, label, accept, multiple, onF
 }
 
 /** The big green box that a file tool starts with. `over` is whether a file is being held above the page. */
-export function FileDrop({ over, hint, ...button }: Omit<ChooseButtonProps, "className"> & { over: boolean; hint: string }) {
+export function FileDrop({ over, hint, picture, ...button }: Omit<ChooseButtonProps, "className"> & { over: boolean; hint: string; picture: ReactNode }) {
   return (
     <div className={`on-fern bg-fern p-5 text-white sm:p-8 ${over ? "opacity-80" : ""}`}>
-      <div className="grid min-h-[min(34vh,320px)] place-items-center border-2 border-dashed border-white p-5 text-center">
-        <div className="w-full max-w-sm">
-          <ChooseButton className="button-solid min-h-[80px] w-full bg-white text-[26px] leading-none font-extrabold [font-stretch:80%] text-ink" {...button} />
-          <p className="mt-4 leading-normal">
+      <div className="flex min-h-[min(34vh,320px)] items-center justify-center gap-x-[7%] gap-y-6 rounded-[14px] border-2 border-dashed border-white p-5 max-md:flex-col">
+        <div className="shrink-0 max-md:[&>svg]:w-36">{picture}</div>
+        <div className="w-full max-w-sm text-center text-balance">
+          <ChooseButton className="button-solid button-main min-h-[80px] w-full text-[26px] leading-none font-extrabold [font-stretch:80%]" {...button} />
+          <p className="mt-6 leading-normal">
             {over ? (
               "Let go to open"
             ) : (

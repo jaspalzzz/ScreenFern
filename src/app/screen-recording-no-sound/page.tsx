@@ -35,7 +35,7 @@ export default function NoSoundPage() {
           ]}
         />
         <p>The switch is easy to miss. It's in the window your browser opens when you press Start recording, after you pick a tab. If you leave it off, ScreenFern shows you this and waits:</p>
-        <Picture src="/guides/no-sound.webp" width={1200} height={412} alt="ScreenFern's warning: Your computer's sound isn't being shared, with buttons to choose again or record without it" caption="Press Choose again and turn on the sound switch." />
+        <Picture src="/guides/no-sound.webp" width={1612} height={586} alt="ScreenFern's warning: Your computer's sound isn't being shared, with buttons to choose again or record without it" caption="Press Choose again and turn on the sound switch." />
       </Section>
       <AdSpace place="guideMiddle" />
       <Section title="Your voice is missing">

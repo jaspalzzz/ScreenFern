@@ -16,7 +16,7 @@ const REDRAW_SECONDS = 0.1;
 const AT_END_SECONDS = 0.1;
 const FIND_LENGTH_TIMEOUT_MS = 5000;
 
-const TEXT_BUTTON = "min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50";
+const TEXT_BUTTON = "button-line my-1.5 min-h-10 px-3 py-1 text-[15px]";
 
 /** A camera video, played on top of the main one. */
 export interface PlayerCamera {

@@ -9,15 +9,14 @@ import { PROBLEM_TEXT } from "./messages";
 import { Notice } from "./Notice";
 import type { useRecorder } from "./useRecorder";
 import type { useSources } from "./useSources";
-import { RecordingPicture } from "./RecordingPicture";
 
 const CHOOSE = "Choose what to share in your browser's window";
 
 const SOURCES = [
-  { key: "microphone", label: "Microphone", icon: "M9 4h6v10H9zM5 11a7 7 0 0014 0M12 18v3" },
-  { key: "computerSound", label: "Computer sound", icon: "M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.5 5a9 9 0 010 14" },
-  { key: "camera", label: "Camera", icon: "M3 6h12v12H3zM15 11l6-4v10l-6-4z" },
-] as const satisfies { key: keyof SessionOptions; label: string; icon: string }[];
+  { key: "microphone", label: "Microphone", what: "Your voice", icon: "M9 4h6v10H9zM5 11a7 7 0 0014 0M12 18v3" },
+  { key: "computerSound", label: "Computer sound", what: "Videos and calls", icon: "M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8M18.5 5a9 9 0 010 14" },
+  { key: "camera", label: "Camera", what: "Your face", icon: "M3 6h12v12H3zM15 11l6-4v10l-6-4z" },
+] as const satisfies { key: keyof SessionOptions; label: string; what: string; icon: string }[];
 
 interface StartPanelProps {
   recorder: ReturnType<typeof useRecorder>;
@@ -50,10 +49,9 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
   return (
     <>
       {phase.name === "idle" && phase.problem && <Notice>{PROBLEM_TEXT[phase.problem]}</Notice>}
-      <div className="on-fern grid items-start gap-10 bg-fern px-5 py-6 text-white short:py-4 sm:px-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-10 lg:py-8">
-        <div className="min-w-0">
+      <div data-start className="on-fern bg-fern px-5 py-6 text-white short:py-4 sm:px-8 lg:px-10 lg:py-8">
         {phase.name === "no-sound" ? (
-          <div role="alert">
+          <div role="alert" className="md:min-h-[244px] short:min-h-0">
             <h2 className="text-xl font-bold">Your computer&apos;s sound isn&apos;t being shared</h2>
             <p className="mt-2 leading-normal">
               To include it, choose again and turn on the sound switch in your browser&apos;s sharing window. If there is no switch,
@@ -72,8 +70,8 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
             </div>
           </div>
         ) : phase.name === "countdown" ? (
-          <div>
-            <p role="status" className="text-sm font-semibold">
+          <div className="md:min-h-[244px] short:min-h-0">
+            <p role="status" className="text-xl font-semibold">
               Recording starts in {phase.seconds}
             </p>
             <p aria-hidden="true" className="text-[96px] leading-none font-bold [font-stretch:70%] tabular-nums">
@@ -85,50 +83,50 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
           </div>
         ) : (
           <>
-            <button
-              ref={startButton}
-              type="button"
-              disabled={!idle}
-              className="button-solid flex min-h-[124px] w-full items-center justify-center gap-5 bg-white text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] text-ink disabled:opacity-70 max-sm:min-h-[92px] lg:min-h-[148px] short:min-h-[84px]"
-              onClick={onStart}
-            >
-              <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-record ring-8 ring-record/15" />
-              Start recording
-            </button>
-            <p role="status" className="sr-only">
-              {phase.name === "starting" ? "Starting" : phase.name === "choosing" ? CHOOSE : ""}
-            </p>
-            {!idle ? (
-              <p aria-hidden="true" className="mt-4 min-h-11 content-center font-semibold">
-                {phase.name === "starting" ? "Starting" : CHOOSE}
-              </p>
-            ) : (
-              <>
-                <fieldset className="mt-4 grid gap-2 sm:grid-cols-3">
-                  <legend className="sr-only">What to record with the screen</legend>
-                  {SOURCES.map(({ key, label, icon }) => (
+            <div className="grid items-stretch gap-x-10 gap-y-7 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+              <div className="flex flex-col">
+                <button
+                  ref={startButton}
+                  type="button"
+                  disabled={!idle}
+                  className="button-solid button-main flex min-h-[148px] w-full flex-1 items-center justify-center gap-5 text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] disabled:opacity-70 max-md:min-h-[92px] short:min-h-[84px]"
+                  onClick={onStart}
+                >
+                  <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-record ring-8 ring-record/15" />
+                  Start recording
+                </button>
+                <p role="status" className="sr-only">
+                  {phase.name === "starting" ? "Starting" : phase.name === "choosing" ? CHOOSE : ""}
+                </p>
+                <p aria-hidden={!idle} className="mt-5 leading-normal font-medium">
+                  {idle ? "Next, pick a tab, a window or your whole screen." : phase.name === "starting" ? "Starting" : CHOOSE}
+                </p>
+              </div>
+              <fieldset disabled={!idle} className="min-w-0 disabled:opacity-60">
+                <legend className="mb-2 text-lg font-bold">Record with your screen</legend>
+                <div className="grid gap-2">
+                  {SOURCES.map(({ key, label, what, icon }) => (
                     <SourceSwitch
                       key={key}
                       label={label}
+                      what={what}
                       icon={icon}
                       on={options[key]}
                       unavailable={unavailable(key)}
                       onChange={(on) => sources.set({ [key]: on })}
                     />
                   ))}
-                </fieldset>
-                {options.camera && (
-                  <div className="mt-3">
-                    <ShapePicker look={look} onLookChange={onLookChange} />
-                  </div>
-                )}
-              </>
+                </div>
+              </fieldset>
+            </div>
+            {idle && options.camera && (
+              <div className="mt-5">
+                <ShapePicker look={look} onLookChange={onLookChange} />
+              </div>
             )}
           </>
         )}
         {support && <LowSpace changes={savedChanges} />}
-        </div>
-        <RecordingPicture />
       </div>
     </>
   );
@@ -136,41 +134,46 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
 
 interface SourceSwitchProps {
   label: string;
+  /** What it adds to the recording. */
+  what: string;
   icon: string;
   on: boolean;
   unavailable: boolean;
   onChange: (on: boolean) => void;
 }
 
-function SourceSwitch({ label, icon, on, unavailable, onChange }: SourceSwitchProps) {
+function SourceSwitch({ label, what, icon, on, unavailable, onChange }: SourceSwitchProps) {
   return (
     <label
-      className={`relative flex min-h-12 items-center gap-2 border-2 px-2.5 py-1.5 leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white ${
-        on ? "border-white" : "border-white/70"
+      className={`relative flex min-h-[60px] items-center gap-3.5 max-sm:gap-2.5 max-sm:px-3 rounded-[10px] border-2 px-3.5 py-2 leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white short:min-h-12 short:py-1 ${
+        unavailable ? "border-dashed border-white/45" : on ? "border-white bg-black/30" : "border-white/45 hover:border-white"
       }`}
     >
       <input
         type="checkbox"
+        role="switch"
         aria-label={label}
+        aria-describedby={`add-${label.replace(" ", "-")}`}
         className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-default"
-        checked={on}
+        checked={on && !unavailable}
         disabled={unavailable}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5 shrink-0">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-6 shrink-0">
         <path d={icon} />
       </svg>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold">{label}</span>
-        <span className="block text-sm">{unavailable ? "Not in this browser" : on ? "On" : "Off"}</span>
+        <span className="block text-[17px] font-bold max-sm:text-base">{label}</span>
+        <span id={`add-${label.replace(" ", "-")}`} className="mt-0.5 block text-sm">
+          {unavailable ? "Not in this browser. Try Chrome." : what}
+        </span>
       </span>
       {!unavailable && (
-        <span aria-hidden="true" className={`size-6 shrink-0 border-2 border-white ${on ? "bg-white text-fern" : ""}`}>
-          {on && (
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3" className="size-full">
-              <path d="M3 10l5 5 9-10" />
-            </svg>
-          )}
+        <span aria-hidden="true" className="flex shrink-0 items-center gap-2.5 max-sm:gap-1.5">
+          <span className="text-sm font-bold">{on ? "On" : "Off"}</span>
+          <span className={`h-7 w-12 rounded-full border-2 border-white p-0.5 transition-colors ${on ? "bg-white" : ""}`}>
+            <span className={`block size-5 rounded-full transition-transform ${on ? "translate-x-5 bg-fern" : "bg-white"}`} />
+          </span>
         </span>
       )}
     </label>

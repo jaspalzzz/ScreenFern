@@ -71,7 +71,7 @@ export default function RecordMeetingPage() {
             <strong>Press Stop and save.</strong> Then cut off the hellos and goodbyes, and download the MP4.
           </li>
         </ol>
-        <Picture src="/guides/start.webp" width={1200} height={528} alt="ScreenFern's start screen, with Microphone and Computer sound switched on and Camera off" caption="Your microphone is you. Computer sound is everyone else." />
+        <Picture src="/guides/start.webp" width={1612} height={582} alt="ScreenFern's start screen, with Microphone and Computer sound switched on and Camera off" caption="Your microphone is you. Computer sound is everyone else." />
       </Section>
       <Section title="What catches people out">
         <h3>Mute doesn't mute ScreenFern</h3>

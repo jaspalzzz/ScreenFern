@@ -1,5 +1,6 @@
 import { AdSpace } from "@/features/ads/AdSpace";
 import { Measured } from "@/features/site/Measured";
+import { Notes, Steps, Talk } from "@/features/site/Talk";
 
 const STEPS = [
   {
@@ -38,24 +39,8 @@ const NOTES = [
 export function TrimmerAbout() {
   return (
     <>
-      <section aria-labelledby="how" className="mt-16">
-        <h2 id="how" className="mb-7 text-sm font-bold uppercase tracking-[0.08em]">
-          How it works
-        </h2>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map(({ title, text }, i) => (
-            <li key={title} className="border-t-2 border-ink pt-3.5">
-              <p aria-hidden="true" className="headline text-[64px] leading-[0.9] lg:text-[88px]">
-                0{i + 1}
-              </p>
-              <h3 className="mt-3.5 mb-1.5 text-xl font-bold">{title}</h3>
-              <p className="leading-normal text-muted">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
       <Measured
-        heading="How long a trim takes"
+        heading="Cutting the end took 0.3 seconds. Cutting the start took 6.5."
         rows={[
           { label: "The whole video, one minute", value: "28 MB" },
           { label: "Last 10 seconds cut", value: "0.3 seconds, 23 MB" },
@@ -65,19 +50,12 @@ export function TrimmerAbout() {
         We trimmed a silent one-minute 1080p screen recording on 10 December 2026, in Chrome 158 on a Mac with an M1 chip. Slower computers take longer.
       </Measured>
       <AdSpace place="trimmerMiddle" />
-      <section aria-labelledby="know" className="mt-16">
-        <h2 id="know" className="mb-7 text-sm font-bold uppercase tracking-[0.08em]">
-          Good to know
-        </h2>
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2">
-          {NOTES.map(({ title, text }) => (
-            <li key={title} className="border-t-2 border-ink pt-3.5">
-              <h3 className="mb-1.5 text-lg font-bold">{title}</h3>
-              <p className="max-w-xl leading-normal text-muted">{text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-10 max-w-3xl leading-normal text-muted">
+      <Talk id="how" title="How to trim it">
+        <Steps steps={STEPS} />
+      </Talk>
+      <Talk id="know" title="Before you cut">
+        <Notes notes={NOTES} />
+        <p className="mt-6 max-w-3xl text-[17px] leading-relaxed">
           Nothing to trim yet? Make a video with the{" "}
           <a className="font-semibold text-ink underline underline-offset-4" href="/">
             screen recorder
@@ -88,7 +66,7 @@ export function TrimmerAbout() {
           </a>
           . Both let you trim before you download.
         </p>
-      </section>
+      </Talk>
       <AdSpace place="trimmerEnd" />
     </>
   );

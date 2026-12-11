@@ -1,5 +1,6 @@
 import { AdSpace } from "@/features/ads/AdSpace";
 import { GifSample } from "./GifSample";
+import { Notes, Steps, Talk } from "@/features/site/Talk";
 
 const STEPS = [
   {
@@ -42,44 +43,21 @@ const NOTES = [
 export function GifAbout() {
   return (
     <>
-      <section aria-labelledby="how" className="mt-16">
-        <h2 id="how" className="mb-7 text-sm font-bold uppercase tracking-[0.08em]">
-          How it works
-        </h2>
-        <ol className="grid gap-6 md:grid-cols-3">
-          {STEPS.map(({ title, text }, i) => (
-            <li key={title} className="border-t-2 border-ink pt-3.5">
-              <p aria-hidden="true" className="headline text-[64px] leading-[0.9] lg:text-[88px]">
-                0{i + 1}
-              </p>
-              <h3 className="mt-3.5 mb-1.5 text-xl font-bold">{title}</h3>
-              <p className="leading-normal text-muted">{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <AdSpace place="gifMiddle" />
       <GifSample />
-      <section aria-labelledby="know" className="mt-16">
-        <h2 id="know" className="mb-7 text-sm font-bold uppercase tracking-[0.08em]">
-          Make a better GIF
-        </h2>
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-6">
-          {NOTES.map(({ title, text }, i) => (
-            <li key={title} className={`border-t-2 border-ink pt-3.5 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"}`}>
-              <h3 className="mb-1.5 text-lg font-bold">{title}</h3>
-              <p className="max-w-xl leading-normal text-muted">{text}</p>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-10 max-w-3xl leading-normal text-muted">
+      <AdSpace place="gifMiddle" />
+      <Talk id="how" title="How to make one">
+        <Steps steps={STEPS} />
+      </Talk>
+      <Talk id="know" title="Make a better GIF">
+        <Notes notes={NOTES} />
+        <p className="mt-6 max-w-3xl text-[17px] leading-relaxed">
           Showing how something works? Make the video with the{" "}
           <a className="font-semibold text-ink underline underline-offset-4" href="/">
             screen recorder
           </a>
           , download it, then open it here.
         </p>
-      </section>
+      </Talk>
       <AdSpace place="gifEnd" />
     </>
   );

@@ -8,17 +8,17 @@ const RESULTS = [
 /** What came of shrinking one real video. */
 export function CompressorSample() {
   return (
-    <section aria-labelledby="sample" className="mt-16 border-t-2 border-ink pt-3.5">
-      <h2 id="sample" className="mb-1.5 text-xl font-bold">
+    <section aria-labelledby="sample" className="mt-20 max-md:mt-14">
+      <h2 id="sample" className="subhead mb-4 max-w-4xl">
         One 32 MB video, four ways
       </h2>
-      <p className="max-w-3xl leading-normal text-muted">
+      <p className="max-w-3xl leading-normal text-[17px]">
         It&apos;s a minute of pages scrolling by, 1920 × 1080 with no sound. At 3 MB the headlines read easily but edges turn rough. We ran this in
         Chrome 158 on 11 December 2026. The times are from an M1 Mac, so allow more on an older computer.
       </p>
       <table className="mt-4 w-full text-left tabular-nums max-sm:text-sm">
         <thead>
-          <tr className="border-b-2 border-ink">
+          <tr className="border-b border-ink">
             <th scope="col" className="py-2 pr-2 font-semibold">Asked for</th>
             <th scope="col" className="py-2 pr-2 font-semibold">Got</th>
             <th scope="col" className="py-2 pr-2 font-semibold">Picture</th>

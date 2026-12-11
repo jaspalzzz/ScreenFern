@@ -38,7 +38,7 @@ export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
       <div className="mb-5">
         <label className="block font-semibold">
           Make it smaller than
-          <span className="mt-1 flex items-center border-2 border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
+          <span className="mt-1 flex items-center rounded-[10px] border-2 border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
             <input
               type="text"
               inputMode="decimal"
@@ -62,7 +62,7 @@ export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
               type="button"
               aria-pressed={typed === mb}
               disabled={locked}
-              className="min-h-11 border-2 border-ink px-3 text-sm font-semibold disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-white"
+              className="min-h-11 rounded-[10px] border-2 border-ink px-3 text-sm font-semibold disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-white"
               onClick={() => setTyped(mb)}
             >
               {label}

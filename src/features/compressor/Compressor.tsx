@@ -1,6 +1,7 @@
 "use client";
 
 import { ClipTool } from "@/features/files/ClipTool";
+import { CompressPicture } from "@/features/files/pictures";
 import { useFileTools } from "@/features/files/useFileTools";
 import { CompressPanel } from "./CompressPanel";
 
@@ -9,6 +10,7 @@ export function Compressor() {
   const { mp4 } = useFileTools();
   return (
     <ClipTool
+      picture={<CompressPicture />}
       heading={
         <>
           Compress a video. <br className="md:hidden" />

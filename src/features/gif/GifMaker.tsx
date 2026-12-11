@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ClipTool } from "@/features/files/ClipTool";
+import { LoopPicture } from "@/features/files/pictures";
 import { useFileTools } from "@/features/files/useFileTools";
 import { GifPanel, GifSettings, type GifChoices } from "./GifPanel";
 import { firstPart } from "./settings";
@@ -12,6 +13,7 @@ export function GifMaker() {
   const { gif } = useFileTools();
   return (
     <ClipTool
+      picture={<LoopPicture />}
       heading={
         <>
           Video to GIF. <br className="md:hidden" />
