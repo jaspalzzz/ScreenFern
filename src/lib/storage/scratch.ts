@@ -28,8 +28,8 @@ export async function makeScratchFile(extension: string): Promise<ScratchFile> {
   }
 }
 
-/** Deletes what earlier visits left behind, leaving anything another tab is using. */
-export async function clearScratch(): Promise<void> {
+/** Deletes what earlier visits left behind, leaving anything another tab is using or made less than `sparingMs` ago. */
+export async function clearScratch(sparingMs = 0): Promise<void> {
   const dir = await scratchDir();
   const names: string[] = [];
   for await (const name of dir.keys()) names.push(name);
@@ -37,6 +37,19 @@ export async function clearScratch(): Promise<void> {
   const held = new Set((await navigator.locks.query()).held?.map((lock) => lock.name));
   for (const name of names) {
     if (held.has(lockName(name))) continue;
+    if (sparingMs > 0) {
+      const made = await madeAt(dir, name);
+      if (made === null || Date.now() - made < sparingMs) continue;
+    }
     await dir.removeEntry(name).catch((error: unknown) => console.warn(`Could not clear away ${name}`, error));
+  }
+}
+
+/** When a file was last written, or null if it has just gone or is in use. */
+async function madeAt(dir: FileSystemDirectoryHandle, name: string): Promise<number | null> {
+  try {
+    return (await (await dir.getFileHandle(name)).getFile()).lastModified;
+  } catch {
+    return null;
   }
 }

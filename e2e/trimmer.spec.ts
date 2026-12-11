@@ -222,6 +222,8 @@ test("clears away what it made on the next visit, but not another tab's", async 
   await other.waitForTimeout(1500);
   expect(await left(other)).toBe(1);
   await page.close();
+  // It could still be downloading, so it is kept for ten minutes.
+  await other.clock.install({ time: Date.now() + 11 * 60_000 });
   await other.reload();
   await expect.poll(() => left(other)).toBe(0);
 });

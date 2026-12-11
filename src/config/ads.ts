@@ -8,7 +8,7 @@ interface AdSettings {
   minHeight: number;
 }
 
-export type AdPlace = "trimmerMiddle" | "trimmerEnd" | "converterMiddle" | "converterEnd" | "gifMiddle" | "gifEnd" | "compressorMiddle" | "compressorEnd";
+export type AdPlace = "trimmerMiddle" | "trimmerEnd" | "converterMiddle" | "converterEnd" | "gifMiddle" | "gifEnd" | "compressorMiddle" | "compressorEnd" | "guideMiddle" | "guideEnd";
 
 export const AD_PLACES: Record<AdPlace, AdSettings> = {
   /** Between "How it works" and "Good to know", well below the trimmer itself. */
@@ -23,6 +23,9 @@ export const AD_PLACES: Record<AdPlace, AdSettings> = {
   /** And on the compressor. */
   compressorMiddle: { unit: null, minHeight: 280 },
   compressorEnd: { unit: null, minHeight: 280 },
+  /** Between sections of every guide, and at its end. */
+  guideMiddle: { unit: null, minHeight: 280 },
+  guideEnd: { unit: null, minHeight: 280 },
 };
 
 /** `NEXT_PUBLIC_AD_PREVIEW=1 npm run dev` shows grey boxes in every place, to check the layout with ads in it. */

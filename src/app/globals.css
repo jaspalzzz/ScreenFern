@@ -164,3 +164,55 @@
     background: #fff;
   }
 }
+
+/* Words for reading. */
+@utility prose-text {
+  font-size: 17px;
+  line-height: 1.6;
+
+  & > * + * {
+    margin-top: 1em;
+  }
+
+  & > h3 {
+    margin-top: 1.6em;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  & > h3:first-child {
+    margin-top: 0;
+  }
+
+  & > h3 + * {
+    margin-top: 0.3em;
+  }
+
+  & ol,
+  & ul {
+    padding-left: 1.3em;
+  }
+
+  & ol {
+    list-style: decimal;
+  }
+
+  & ul {
+    list-style: square;
+  }
+
+  & li + li {
+    margin-top: 0.6em;
+  }
+
+  & li::marker {
+    color: var(--color-fern);
+    font-weight: 700;
+  }
+
+  & a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

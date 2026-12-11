@@ -232,6 +232,8 @@ test("a failed switch keeps the camera and microphone that worked", async ({ pag
   await failOn(page, [2]);
   await turnOn(page);
   const picker = page.getByLabel("Microphone");
+  // The list of microphones arrives a moment after the camera.
+  await expect(picker).not.toHaveValue("none");
   const before = await picker.inputValue();
   await picker.focus();
   await picker.selectOption("No microphone");

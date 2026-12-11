@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
+import { SITE } from "@/config/site";
+import { ClearLeftovers } from "@/features/site/ClearLeftovers";
+import { Footer } from "@/features/site/Footer";
 import { LogoMark } from "@/features/site/LogoMark";
 import { ToolMenu } from "@/features/site/ToolMenu";
 import "./globals.css";
@@ -16,8 +19,7 @@ export const metadata: Metadata = {
   title: "ScreenFern: free screen recorder that saves as you go",
   description:
     "Record your screen, microphone and camera in your browser. ScreenFern saves the recording to your computer as you go. No sign-up and no watermark.",
-  // Removed in release week, when the site goes public.
-  robots: { index: false, follow: false },
+  robots: SITE.launched ? undefined : { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         {children}
+        <Footer />
+        <ClearLeftovers />
       </body>
     </html>
   );
