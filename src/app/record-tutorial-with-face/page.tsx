@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { AdSpace } from "@/features/ads/AdSpace";
 import { Article, Picture, Section, Table } from "@/features/article/Article";
+import { ArticleJsonLd } from "@/features/site/JsonLd";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/record-tutorial-with-face/",
   title: "How to record a tutorial with your face | ScreenFern",
   description:
     "Record your screen and camera together, then decide afterwards where your face goes. Where to put it, how to set up, and what ScreenFern can't do.",
-};
+  type: "article",
+});
 
 export default function RecordTutorialPage() {
   return (
@@ -16,6 +19,12 @@ export default function RecordTutorialPage() {
       updated="11 December 2026"
       action={{ href: "/", label: "Open the screen recorder" }}
     >
+      <ArticleJsonLd
+        path="/record-tutorial-with-face/"
+        headline="How to record a tutorial with your face"
+        description="Record your screen and camera together, then decide afterwards where your face goes. Where to put it, how to set up, and what ScreenFern can't do."
+        dateModified="2026-12-11"
+      />
       <Section title="Set the screen up first">
         <p>Plenty of people will watch in a small window or on a phone, so make it easy to read.</p>
         <ul>

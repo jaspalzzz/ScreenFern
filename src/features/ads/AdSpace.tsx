@@ -5,10 +5,10 @@ export function AdSpace({ place }: { place: AdPlace }) {
   const { unit, minHeight } = AD_PLACES[place];
   if (unit === null && !AD_PREVIEW) return null;
   return (
-    <aside aria-label="Advertisement" className="mt-16">
-      <p className="mb-1 text-xs text-muted">Advertisement</p>
+    <aside aria-label="Advertisement" className="mt-14 rounded-2xl border border-rule bg-surface/70 p-4">
+      <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">Advertisement</p>
       {/* The AdSense code for `unit` goes here once AdSense approves the site. */}
-      <div className="bg-surface" style={{ minHeight }} />
+      <div className="rounded-xl bg-surface" style={{ minHeight }} />
     </aside>
   );
 }

@@ -1,12 +1,15 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { AdSpace } from "@/features/ads/AdSpace";
 import { Article, Picture, Section, Table } from "@/features/article/Article";
+import { ArticleJsonLd } from "@/features/site/JsonLd";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/screen-recording-no-sound/",
   title: "Screen recording has no sound? How to fix it | ScreenFern",
   description:
     "Find out which sound is missing from your screen recording, your voice or your computer, and fix it before you record again.",
-};
+  type: "article",
+});
 
 export default function NoSoundPage() {
   return (
@@ -16,6 +19,12 @@ export default function NoSoundPage() {
       updated="11 December 2026"
       action={{ href: "/", label: "Test it on the recorder" }}
     >
+      <ArticleJsonLd
+        path="/screen-recording-no-sound/"
+        headline="Screen recording has no sound? How to fix it"
+        description="Find out which sound is missing from your screen recording, your voice or your computer, and fix it before you record again."
+        dateModified="2026-12-11"
+      />
       <Section title="Can you get it back?">
         <p>Usually not. If the sound was never recorded, there's nothing in the file to bring back. Check that it's really missing first:</p>
         <ul>

@@ -35,24 +35,34 @@ const GROUPS = [
 /** Full page loads, so that a link always leads to a start screen. */
 export function Footer() {
   return (
-    <footer className="page-width pb-12">
-      <div className="grid gap-x-6 gap-y-8 border-t-2 border-ink pt-6 sm:grid-cols-2 md:grid-cols-3">
-        {GROUPS.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
-            <p className="mb-1 text-sm font-bold uppercase tracking-[0.08em]">{title}</p>
-            <ul>
-              {links.map(({ href, label }) => (
-                <li key={href}>
-                  <a className="inline-block py-1.5 text-[15px] underline-offset-4 hover:underline" href={href}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+    <footer className="mt-16 border-t border-rule bg-surface">
+      <div className="page-width py-12">
+        <div className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <p className="text-base font-extrabold uppercase [font-stretch:75%] text-ink">ScreenFern</p>
+            <p className="mt-2.5 max-w-xs text-sm leading-relaxed text-muted">
+              Free browser-based screen recorder and video tools. Your recordings and files stay on your own device.
+            </p>
+          </div>
+          {GROUPS.map(({ title, links }) => (
+            <nav key={title} aria-label={title}>
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-ink">{title}</p>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li key={href}>
+                    <a className="inline-block py-1 text-[14.5px] text-muted underline-offset-4 transition-colors hover:text-ink hover:underline" href={href}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <p className="mt-10 border-t border-rule pt-6 text-xs text-muted">
+          ScreenFern isn&apos;t connected to Zoom, Microsoft, Google or any other company it names.
+        </p>
       </div>
-      <p className="mt-8 text-sm text-muted">ScreenFern isn't connected to Zoom, Microsoft, Google or any other company it names.</p>
     </footer>
   );
 }

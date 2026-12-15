@@ -60,9 +60,15 @@ export function ClipTool({ heading, picture, unusable, firstTrim, settings, chil
 
   return (
     <>
-      <h1 className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] max-md:text-[length:min(10vw,60px)] short:my-3 text-balance">
-        {heading}
-      </h1>
+      <div className="mt-6 mb-5 max-md:mt-4 max-md:mb-3 short:my-3">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-fern-border bg-fern-soft px-3 py-1 text-xs font-bold text-fern-deep max-md:hidden short:hidden">
+          <span aria-hidden="true" className="size-2 rounded-full bg-fern" />
+          100% In-Browser · Zero Uploads · Original File Untouched
+        </p>
+        <h1 className="headline text-[length:min(5vw,64px)] leading-[0.95] tracking-[-0.015em] max-md:text-[length:min(10vw,54px)] text-balance">
+          {heading}
+        </h1>
+      </div>
       {failedName !== null && (
         <Notice>
           Your browser can&apos;t play {failedName}, so it can&apos;t be opened here. Try another video: MP4, MOV and WebM files usually work.

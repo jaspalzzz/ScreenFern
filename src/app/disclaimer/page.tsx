@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { Article, Section } from "@/features/article/Article";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/disclaimer/",
   title: "Disclaimer | ScreenFern",
   description:
     "ScreenFern is independent of Zoom, Microsoft, Google and the other companies it mentions. What our guides and measurements can and can't tell you.",
-};
+});
 
 export default function DisclaimerPage() {
   return (

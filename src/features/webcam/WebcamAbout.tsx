@@ -1,4 +1,7 @@
+import type { ReactNode } from "react";
 import { Notes, Steps, Talk } from "@/features/site/Talk";
+
+const LINK = "font-semibold text-ink underline underline-offset-4";
 
 const STEPS = [
   {
@@ -15,11 +18,13 @@ const STEPS = [
   },
 ];
 
-const TIPS = [
+const TIPS: { title: string; text: ReactNode }[] = [
   { title: "Face the light", text: "Sit facing a window or a lamp. With the light behind you, your face turns dark." },
   { title: "Raise the camera to your eyes", text: "A few books under a laptop stop the camera looking up at you." },
   { title: "Watch the sound bar", text: "If it hardly moves when you talk, come closer or pick another microphone." },
   { title: "Try ten seconds first", text: "Record a little, play it back, and delete it. It's quicker than doing the whole thing twice." },
+  { title: "The preview is mirrored, not the file", text: "A front-facing camera looks like a mirror while you record, so moving right looks natural. The downloaded video faces the right way round, so writing on a whiteboard stays readable." },
+  { title: "If a camera or mic unplugs", text: "If your camera stops, the recording ends and keeps everything saved up to that point. If your microphone stops, ScreenFern warns you while continuing to record the picture." },
 ];
 
 export function WebcamAbout() {
@@ -37,10 +42,14 @@ export function WebcamAbout() {
           <p>An hour of video takes up to about 1.4 GB while it is in your browser, and an MP4 needs room of its own too.</p>
           <p>
             Showing something on your screen as well? The{" "}
-            <a className="font-semibold text-ink underline underline-offset-4" href="/">
+            <a className={LINK} href="/">
               screen recorder
             </a>{" "}
-            can put your camera in a corner of the picture.
+            can put your camera in a corner of the picture. Need a smaller file to email afterwards? Use the{" "}
+            <a className={LINK} href="/video-compressor/">
+              video compressor
+            </a>
+            .
           </p>
         </div>
       </Talk>

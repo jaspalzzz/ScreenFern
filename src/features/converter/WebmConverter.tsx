@@ -59,10 +59,16 @@ export function WebmConverter() {
   useLeaveWarning(left > 0);
   return (
     <>
-      <h1 className="headline mt-6 mb-5 text-[length:min(5vw,68px)] leading-[0.95] tracking-[-0.01em] max-md:text-[length:min(9.6vw,60px)] short:my-3">
-        WebM to MP4 converter. <br className="md:hidden" />
-        No upload.
-      </h1>
+      <div className="mt-6 mb-5 max-md:mt-4 max-md:mb-3 short:my-3">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-fern-border bg-fern-soft px-3 py-1 text-xs font-bold text-fern-deep max-md:hidden short:hidden">
+          <span aria-hidden="true" className="size-2 rounded-full bg-fern" />
+          100% In-Browser · Batch Convert · Nothing Uploaded
+        </p>
+        <h1 className="headline text-[length:min(5vw,64px)] leading-[0.95] tracking-[-0.015em] max-md:text-[length:min(9.6vw,54px)]">
+          WebM to MP4 converter. <br className="md:hidden" />
+          No upload.
+        </h1>
+      </div>
       {refused.length > 0 && (
         <Notice>
           {refused.length === 1 ? `${refused[0]} isn't a WebM video` : `${refused.length} of those files aren't WebM videos`}. This page only converts WebM.
@@ -77,7 +83,7 @@ export function WebmConverter() {
           </FileDrop>
         </div>
       ) : (
-        <section aria-labelledby="videos" className={`on-fern bg-fern p-5 text-white sm:p-8 ${over ? "opacity-80" : ""}`}>
+        <section aria-labelledby="videos" className={`on-fern stage-panel p-5 text-white sm:p-8 ${over ? "opacity-85" : ""}`}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
             <h2 ref={heading} tabIndex={-1} id="videos" className="text-xl font-bold outline-none">
               Your {items.length === 1 ? "video" : `${items.length} videos`}

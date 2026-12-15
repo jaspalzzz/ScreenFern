@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { Article, Section } from "@/features/article/Article";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/editorial-policy/",
   title: "Editorial and corrections policy | ScreenFern",
   description:
     "How ScreenFern tests what it says, where facts come from, what the dates mean, and how to get a mistake fixed.",
-};
+});
 
 export default function EditorialPolicyPage() {
   return (

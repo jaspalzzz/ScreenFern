@@ -1,6 +1,7 @@
 /**
- * Every place an ad could go. Give a place its AdSense unit number to turn it on; while that is null, it takes up no
- * room. Keep ads away from Start, Stop, Trim and Download, where they would be pressed by mistake.
+ * Every place an ad could go. Give a place its AdSense unit number (and set `adsenseClient` in `src/config/site.ts`)
+ * to turn it on; while that is null, it takes up no room. Keep ads away from Start, Stop, Trim and Download, where
+ * they would be pressed by mistake, and never place ads on the screen recorder or webcam recorder pages.
  */
 interface AdSettings {
   unit: string | null;

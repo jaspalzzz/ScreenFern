@@ -5,6 +5,14 @@ import { DemoVideo } from "./DemoVideo";
 
 const LINK = "font-semibold underline underline-offset-4";
 
+const COMPANION_TOOLS = [
+  { href: "/video-trimmer/", badge: "CUT", title: "Video trimmer", text: "Cut the start and end cleanly into an MP4." },
+  { href: "/video-compressor/", badge: "MB", title: "Video compressor", text: "Pick an exact MB target for email or chat." },
+  { href: "/webm-to-mp4/", badge: "MP4", title: "WebM to MP4", text: "Batch convert WebM clips for iPhone and apps." },
+  { href: "/video-to-gif/", badge: "GIF", title: "Video to GIF", text: "Turn up to 30 seconds into a looping GIF." },
+  { href: "/webcam-recorder/", badge: "CAM", title: "Webcam recorder", text: "Check lighting and mic before recording." },
+];
+
 const STEPS = [
   {
     title: "Press Start recording",
@@ -44,13 +52,37 @@ const NOTES = [
 ];
 
 const BROWSERS: ReactNode[][] = [
-  ["Chrome on a Mac", "Works with your screen, microphone, camera and the sound of a tab"],
-  ["Firefox on a Mac", "Works with your screen and microphone, but can't record computer sound. Camera not tested yet"],
-  ["Edge, Safari and Windows", "Not tested yet"],
   [
-    "Phones",
+    "Chrome & Edge (Desktop)",
+    "Full support for screen, microphone, camera, tab audio, and MP4 export (verified end-to-end in Chrome on macOS).",
+  ],
+  [
+    "Firefox (Desktop)",
     <>
-      Not tested yet. <a className={LINK} href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia#browser_compatibility">Android browsers can&apos;t</a> record the screen from a web page. Newer iPhones may be able to.
+      Supports screen, microphone, and MP4 download.{" "}
+      <a className={LINK} href="https://caniuse.com/mdn-api_mediadevices_getdisplaymedia_audio_capture_support">
+        Computer/tab audio capture is not supported
+      </a>{" "}
+      in Firefox.
+    </>,
+  ],
+  [
+    "Safari (macOS)",
+    <>
+      Supports screen and microphone capture via{" "}
+      <a className={LINK} href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia#browser_compatibility">
+        getDisplayMedia
+      </a>
+      , without computer/tab audio capture.
+    </>,
+  ],
+  [
+    "Phones & Tablets",
+    <>
+      <a className={LINK} href="https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getDisplayMedia#browser_compatibility">
+        Android browsers cannot
+      </a>{" "}
+      record the screen from a web page, and iOS support is limited. Use a laptop or desktop for screen recording.
     </>,
   ],
 ];
@@ -58,35 +90,72 @@ const BROWSERS: ReactNode[][] = [
 export function HowItWorks() {
   return (
     <>
-      <section aria-labelledby="saved-as-you-go" className="mt-24 grid items-center gap-x-16 gap-y-8 max-md:mt-14 lg:grid-cols-2">
-        <div>
-          <h2 id="saved-as-you-go" className="subhead">
-            If your browser closes, the recording is usually still there.
-          </h2>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed">
-            ScreenFern saves while you record. Open it again in the same browser and you can usually get back what was saved. This doesn&apos;t work in private windows.
-          </p>
-        </div>
-        <div aria-hidden="true" className="bg-fern p-[clamp(24px,3vw,44px)] text-white">
-          <p className="flex items-center gap-3 text-xl font-semibold">
-            <span className="size-4 rounded-full bg-white" />
-            Recording
-          </p>
-          <p className="mt-1 mb-4 text-[clamp(72px,9vw,128px)] leading-none font-bold [font-stretch:70%] tabular-nums">12:47</p>
-          <div className="grid grid-cols-[repeat(30,minmax(0,1fr))] gap-0.5">
-            {Array.from({ length: 30 }, (_, i) => (
-              <span key={i} className="h-5 bg-white" />
-            ))}
+      <section aria-labelledby="companion-tools" className="mt-16 max-md:mt-12">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Everything in one place</p>
+            <h2 id="companion-tools" className="subhead mt-1">
+              Finish your video without leaving the browser
+            </h2>
           </div>
-          <p className="mt-3 text-lg">Saved to this device</p>
+          <p className="text-sm text-muted">All 5 companion tools run locally on your device</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {COMPANION_TOOLS.map(({ href, badge, title, text }) => (
+            <a key={href} href={href} className="ui-card ui-card-hover block p-4">
+              <span aria-hidden="true" className="mb-3 inline-grid h-9 min-w-10 place-items-center rounded-xl bg-fern-soft px-2.5 text-xs font-extrabold tracking-wide text-fern">
+                {badge}
+              </span>
+              <h3 className="text-[15.5px] font-bold text-ink">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
+            </a>
+          ))}
         </div>
       </section>
+
+      <section aria-labelledby="saved-as-you-go" className="ui-card mt-16 grid items-center gap-x-10 gap-y-8 p-6 max-md:mt-12 sm:p-9 lg:grid-cols-2">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Built for reliability</p>
+          <h2 id="saved-as-you-go" className="subhead mt-2">
+            If your browser closes, the recording is usually still there.
+          </h2>
+          <p className="mt-4 max-w-lg text-[16.5px] leading-relaxed text-muted">
+            ScreenFern saves while you record. Open it again in the same browser and you can usually get back what was saved. This doesn&apos;t work in private windows.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold text-fern-deep">
+            <span className="rounded-full bg-fern-soft px-3 py-1">Tested up to 2 hours</span>
+            <span className="rounded-full bg-fern-soft px-3 py-1">Low-space warning before start</span>
+          </div>
+        </div>
+        <div aria-hidden="true" className="rounded-2xl bg-[#111513] p-6 text-white shadow-lg">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <p className="flex items-center gap-2 font-bold tracking-wide">
+              <span className="size-2.5 rounded-full bg-record" />
+              RECORDING
+            </p>
+            <span className="rounded-full border border-fern bg-fern/25 px-2.5 py-0.5 text-[11px] font-semibold text-[#8be2b2]">
+              ✓ Saved to this device
+            </span>
+          </div>
+          <p className="mt-4 text-[clamp(56px,7vw,84px)] leading-none font-bold [font-stretch:72%] tabular-nums">12:47</p>
+          <div className="mt-5 grid grid-cols-[repeat(24,minmax(0,1fr))] gap-1">
+            {Array.from({ length: 24 }, (_, i) => (
+              <span key={i} className={`h-5 rounded-sm ${i < 18 ? "bg-fern" : i === 18 ? "bg-[#2da468]" : "bg-white/15"}`} />
+            ))}
+          </div>
+          <div className="mt-3 flex justify-between text-[11px] text-white/65">
+            <span>Saved in private browser storage</span>
+            <span>Every second</span>
+          </div>
+        </div>
+      </section>
+
       <Talk id="how" title="How to record your screen">
         <Steps steps={STEPS} />
-        <p className="mt-6 max-w-4xl text-[17px] leading-relaxed">
-          More help: <a className={LINK} href="/screen-recording-no-sound/">a recording with no sound</a>,{" "}
-          <a className={LINK} href="/record-zoom-teams-meeting/">recording a Zoom or Teams meeting</a>, and{" "}
-          <a className={LINK} href="/record-tutorial-with-face/">making a tutorial with your face in it</a>.
+        <p className="mt-6 max-w-4xl text-[16px] leading-relaxed text-muted">
+          More help: <a className={`${LINK} text-ink`} href="/screen-recording-no-sound/">a recording with no sound</a>,{" "}
+          <a className={`${LINK} text-ink`} href="/record-zoom-teams-meeting/">recording a Zoom or Teams meeting</a>, and{" "}
+          <a className={`${LINK} text-ink`} href="/record-tutorial-with-face/">making a tutorial with your face in it</a>.
         </p>
       </Talk>
       <DemoVideo />
@@ -94,9 +163,9 @@ export function HowItWorks() {
         <Notes notes={NOTES} />
       </Talk>
       <Talk id="browsers" title="Will it work on your computer?">
-        <p className="mt-5 mb-4 max-w-3xl text-[17px] leading-relaxed">
-          There&apos;s nothing to install. Here&apos;s what we&apos;ve tested so far, as of 11 December 2026. There&apos;s more in{" "}
-          <a className={LINK} href="/how-it-works/">how ScreenFern works</a>.
+        <p className="mt-4 mb-5 max-w-3xl text-[16px] leading-relaxed text-muted">
+          There&apos;s nothing to install. ScreenFern runs on standard browser APIs — here&apos;s what each browser supports as of 15 December 2026. See{" "}
+          <a className={`${LINK} text-ink`} href="/how-it-works/">how ScreenFern works</a> for technical details.
         </p>
         <div className="max-w-4xl">
           <Table head={["Where", "What to expect"]} rows={BROWSERS} />

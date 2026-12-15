@@ -1,0 +1,32 @@
+# ScreenFern
+
+> Free, privacy-first screen recorder and video tool suite that runs 100% locally in your web browser. No sign-up, no watermark, and no video uploads — recordings are saved incrementally to private browser storage so they can usually be recovered if the browser closes.
+
+## Core Tools
+
+- [Screen Recorder](/): Record your screen, window, or browser tab at up to 1080p and 30 fps with microphone, computer/tab audio, and a movable camera bubble. Saves continuously to private browser storage (OPFS) and exports H.264/AAC MP4.
+- [Webcam Recorder](/webcam-recorder/): Preview your camera and live microphone level before recording, trim the ends, and download an MP4.
+- [Video Trimmer](/video-trimmer/): Cut the start and end off MP4, MOV, or WebM videos locally (minimum 0.5 seconds) with exact timestamp entry and fast stream-copy when trimming only the end.
+- [Video Compressor](/video-compressor/): Shrink videos to an exact target size in MB (including an 18 MB preset sized for 25 MB email attachment limits) completely in the browser.
+- [WebM to MP4 Converter](/webm-to-mp4/): Batch-convert one or more WebM files into widely compatible H.264/AAC MP4 videos for iPhone, macOS, Windows, and apps without uploading.
+- [Video to GIF](/video-to-gif/): Turn up to 30 seconds of a video into a looping GIF with Small (320 px), Medium (480 px), or Large (640 px) sizes and Normal (10 fps) or Smooth (20 fps) movement.
+
+## Practical Guides
+
+- [How to Record a Zoom or Teams Meeting](/record-zoom-teams-meeting/): Consent-first instructions for capturing browser meetings with both microphone and tab audio, plus common pitfalls (mute behavior, speaker echo).
+- [How to Record a Tutorial with Your Face](/record-tutorial-with-face/): Screen setup, camera placement by content type (websites, slides, code, spreadsheets), and post-recording camera positioning.
+- [Fix a Screen Recording with No Sound](/screen-recording-no-sound/): Diagnostic steps separating missing computer/tab sound from missing microphone audio across Chrome, Edge, Firefox, Safari, macOS, and Windows 11.
+
+## Architecture, Privacy & Editorial Standards
+
+- [How ScreenFern Works](/how-it-works/): Browser APIs (`getDisplayMedia`, `MediaRecorder`, OPFS, WebCodecs), browser compatibility matrix, and explicit limitations.
+- [About ScreenFern](/about/): Mission, local-only privacy model, and ad-supported free funding model.
+- [Privacy Policy](/privacy/): Zero video uploads, local browser storage details, and advertising cookie opt-out choices.
+- [Editorial & Corrections Policy](/editorial-policy/): Hands-on testing standards, source citations, and correction process.
+- [Terms of Use](/terms/), [Disclaimer](/disclaimer/), and [Contact](/contact/).
+
+## Key Limitations (Honest Summary)
+
+- Screen recording from a web page is desktop-focused; Android browsers do not support `getDisplayMedia`, and mobile iOS support is limited.
+- Trimming removes the start and end of a clip, not a middle section.
+- ScreenFern outputs local files (MP4/GIF) rather than hosted shareable links.

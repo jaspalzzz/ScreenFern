@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/config/site";
 import { Article, Section } from "@/features/article/Article";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
+  path: "/terms/",
   title: "Terms of use | ScreenFern",
   description:
     "The rules for using ScreenFern: it's free, your recordings are yours, get permission to record others, and keep copies of what matters.",
-};
+});
 
 export default function TermsPage() {
   return (

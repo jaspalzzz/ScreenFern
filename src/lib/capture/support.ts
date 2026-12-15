@@ -16,7 +16,7 @@ export async function detectSupport(): Promise<CaptureSupport> {
   return {
     screen: typeof devices?.getDisplayMedia === "function",
     // The only advance sign of sound sharing: browsers without it do not know this constraint.
-    computerSound: "suppressLocalAudioPlayback" in (devices?.getSupportedConstraints() ?? {}),
+    computerSound: "suppressLocalAudioPlayback" in (devices?.getSupportedConstraints?.() ?? {}),
     camera: typeof devices?.getUserMedia === "function",
     record: typeof MediaRecorder === "function",
     storage: typeof navigator.storage?.getDirectory === "function" && typeof FileSystemFileHandle === "function",

@@ -17,7 +17,7 @@ export function DemoVideo() {
       {playing ? (
         <video
           src="/demo/screenfern-demo.mp4"
-          className="aspect-video w-full bg-fern"
+          className="aspect-video w-full rounded-2xl border border-rule bg-fern shadow-lg"
           aria-label="ScreenFern from start to finish"
           controls
           autoPlay
@@ -27,7 +27,7 @@ export function DemoVideo() {
           ref={video}
         />
       ) : (
-        <button type="button" className="group relative block aspect-video w-full overflow-hidden bg-fern" onClick={() => setPlaying(true)}>
+        <button type="button" className="group relative block aspect-video w-full overflow-hidden rounded-2xl border border-rule bg-fern shadow-lg" onClick={() => setPlaying(true)}>
           {/* eslint-disable-next-line @next/next/no-img-element -- already the right size */}
           <img src="/demo/poster.jpg" alt="" width={1280} height={720} loading="lazy" className="size-full" />
           <span className="absolute inset-0 grid place-items-end p-[4%]">

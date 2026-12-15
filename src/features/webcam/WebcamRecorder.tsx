@@ -72,19 +72,25 @@ export function WebcamRecorder({ about }: { about: ReactNode }) {
   const shown = state.name === "on" && !(idle && state.recording) ? state.webcam.picture : null;
   return (
     <>
-      <h1
-        ref={heading}
-        tabIndex={-1}
-        className="headline mt-6 mb-5 text-[length:min(4.6vw,64px)] leading-[0.95] tracking-[-0.01em] outline-none max-md:text-[length:min(9.2vw,60px)] short:my-3"
-      >
-        Webcam recorder. <br className="md:hidden" />
-        See yourself first.
-      </h1>
+      <div className="mt-6 mb-5 max-md:mt-4 max-md:mb-3 short:my-3">
+        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-fern-border bg-fern-soft px-3 py-1 text-xs font-bold text-fern-deep max-md:hidden short:hidden">
+          <span aria-hidden="true" className="size-2 rounded-full bg-fern" />
+          100% In-Browser · Camera Stays Private · Saved As You Go
+        </p>
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className="headline text-[length:min(4.6vw,62px)] leading-[0.95] tracking-[-0.015em] outline-none max-md:text-[length:min(9.2vw,54px)]"
+        >
+          Webcam recorder. <br className="md:hidden" />
+          See yourself first.
+        </h1>
+      </div>
       {problem && <Notice>{PROBLEM_TEXT[problem]}</Notice>}
       {!usable ? (
         <Notice>This browser can&apos;t record video. Try the latest Chrome or Firefox.</Notice>
       ) : (
-        <div className="on-fern grid gap-6 bg-fern p-5 text-white short:py-4 sm:p-8 short:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
+        <div className="on-fern stage-panel grid gap-6 p-5 text-white short:py-4 sm:p-8 short:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
           <div className="relative">
             <VideoFrame
               size={size}

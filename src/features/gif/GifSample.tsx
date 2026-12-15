@@ -15,12 +15,12 @@ const SIZES = [
 export function GifSample() {
   const [playing, setPlaying] = useState(false);
   return (
-    <section aria-labelledby="sample" className="mt-20 grid gap-8 max-md:mt-14 lg:grid-cols-12">
+    <section aria-labelledby="sample" className="ui-card mt-16 grid gap-8 p-6 max-md:mt-12 sm:p-8 lg:grid-cols-12">
       <div className="lg:col-span-7">
         <Image
           src={playing ? moving : still}
           alt="A screen recording of ScreenFern: the camera is turned on and its shape is changed."
-          className="h-auto w-full border border-rule"
+          className="h-auto w-full rounded-xl border border-rule"
           unoptimized
         />
         <button type="button" className="mt-3 button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={() => setPlaying(!playing)}>
@@ -28,30 +28,33 @@ export function GifSample() {
         </button>
       </div>
       <div className="lg:col-span-5">
-        <h2 id="sample" className="subhead mb-4">
+        <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Real sample</p>
+        <h2 id="sample" className="subhead mt-2 mb-3">
           A real one, at every size
         </h2>
-        <p className="text-[17px] leading-relaxed">
+        <p className="text-[15.5px] leading-relaxed text-muted">
           We recorded 6.6 seconds of ScreenFern itself and made this on 11 December 2026, in Chrome 158. It&apos;s Large, with Normal movement. Little moves on screen, so it stays small: a 10-second test clip that never stops moving came to 1.1 MB at Medium.
         </p>
-        <table className="mt-4 w-full text-left tabular-nums">
-          <thead>
-            <tr className="border-b border-ink">
-              <th scope="col" className="py-2 font-semibold">Size</th>
-              <th scope="col" className="py-2 font-semibold">Normal</th>
-              <th scope="col" className="py-2 font-semibold">Smooth</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SIZES.map(({ name, normal, smooth }) => (
-              <tr key={name} className="border-b border-rule">
-                <th scope="row" className="py-2 font-normal">{name}</th>
-                <td className="py-2">{normal}</td>
-                <td className="py-2">{smooth}</td>
+        <div className="mt-4 overflow-x-auto rounded-xl border border-rule">
+          <table className="w-full text-left text-sm tabular-nums">
+            <thead className="bg-surface text-xs uppercase tracking-[0.06em] text-muted">
+              <tr className="border-b border-rule">
+                <th scope="col" className="px-3.5 py-2.5 font-bold">Size</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">Normal</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">Smooth</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-rule bg-white">
+              {SIZES.map(({ name, normal, smooth }) => (
+                <tr key={name}>
+                  <th scope="row" className="px-3.5 py-2.5 font-medium text-ink">{name}</th>
+                  <td className="px-3.5 py-2.5 text-muted">{normal}</td>
+                  <td className="px-3.5 py-2.5 text-muted">{smooth}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   );

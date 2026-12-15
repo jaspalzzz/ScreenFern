@@ -49,7 +49,7 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
   return (
     <>
       {phase.name === "idle" && phase.problem && <Notice>{PROBLEM_TEXT[phase.problem]}</Notice>}
-      <div data-start className="on-fern bg-fern px-5 py-6 text-white short:py-4 sm:px-8 lg:px-10 lg:py-8">
+      <div data-start className="on-fern stage-panel px-5 py-6 text-white short:py-4 sm:px-8 lg:px-10 lg:py-8">
         {phase.name === "no-sound" ? (
           <div role="alert" className="md:min-h-[244px] short:min-h-0">
             <h2 className="text-xl font-bold">Your computer&apos;s sound isn&apos;t being shared</h2>
@@ -92,15 +92,18 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
                   className="button-solid button-main flex min-h-[148px] w-full flex-1 items-center justify-center gap-5 text-[clamp(26px,3vw,38px)] leading-none font-extrabold [font-stretch:80%] disabled:opacity-70 max-md:min-h-[92px] short:min-h-[84px]"
                   onClick={onStart}
                 >
-                  <span aria-hidden="true" className="size-6 shrink-0 rounded-full bg-record ring-8 ring-record/15" />
+                  <span aria-hidden="true" className="rec-dot-pulse size-6 shrink-0 rounded-full bg-record ring-4 ring-record/20" />
                   Start recording
                 </button>
                 <p role="status" className="sr-only">
                   {phase.name === "starting" ? "Starting" : phase.name === "choosing" ? CHOOSE : ""}
                 </p>
-                <p aria-hidden={!idle} className="mt-5 leading-normal font-medium">
-                  {idle ? "Next, pick a tab, a window or your whole screen." : phase.name === "starting" ? "Starting" : CHOOSE}
-                </p>
+                <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm text-white/90">
+                  <p aria-hidden={!idle} className="leading-normal font-medium">
+                    {idle ? "Next, pick a tab, a window or your whole screen." : phase.name === "starting" ? "Starting" : CHOOSE}
+                  </p>
+                  <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-xs font-semibold text-white/90">Up to 1080p · 30 fps</span>
+                </div>
               </div>
               <fieldset disabled={!idle} className="min-w-0 disabled:opacity-60">
                 <legend className="mb-2 text-lg font-bold">Record with your screen</legend>
@@ -145,8 +148,8 @@ interface SourceSwitchProps {
 function SourceSwitch({ label, what, icon, on, unavailable, onChange }: SourceSwitchProps) {
   return (
     <label
-      className={`relative flex min-h-[60px] items-center gap-3.5 max-sm:gap-2.5 max-sm:px-3 rounded-[10px] border-2 px-3.5 py-2 leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white short:min-h-12 short:py-1 ${
-        unavailable ? "border-dashed border-white/45" : on ? "border-white bg-black/30" : "border-white/45 hover:border-white"
+      className={`relative flex min-h-[60px] items-center gap-3.5 max-sm:gap-2.5 max-sm:px-3 rounded-xl border-2 px-3.5 py-2.5 leading-tight transition-colors has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-white short:min-h-12 short:py-1 ${
+        unavailable ? "border-dashed border-white/45 bg-white/5" : on ? "border-white bg-black/25" : "border-white/35 bg-white/5 hover:border-white/80"
       }`}
     >
       <input
@@ -159,20 +162,22 @@ function SourceSwitch({ label, what, icon, on, unavailable, onChange }: SourceSw
         disabled={unavailable}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-6 shrink-0">
-        <path d={icon} />
-      </svg>
+      <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-lg ${on && !unavailable ? "bg-white/15" : "bg-white/10"}`}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="size-5">
+          <path d={icon} />
+        </svg>
+      </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[17px] font-bold max-sm:text-base">{label}</span>
-        <span id={`add-${label.replace(" ", "-")}`} className="mt-0.5 block text-sm">
+        <span className="block text-[16px] font-bold max-sm:text-base">{label}</span>
+        <span id={`add-${label.replace(" ", "-")}`} className="mt-0.5 block text-xs text-white/85">
           {unavailable ? "Not in this browser. Try Chrome." : what}
         </span>
       </span>
       {!unavailable && (
         <span aria-hidden="true" className="flex shrink-0 items-center gap-2.5 max-sm:gap-1.5">
-          <span className="text-sm font-bold">{on ? "On" : "Off"}</span>
-          <span className={`h-7 w-12 rounded-full border-2 border-white p-0.5 transition-colors ${on ? "bg-white" : ""}`}>
-            <span className={`block size-5 rounded-full transition-transform ${on ? "translate-x-5 bg-fern" : "bg-white"}`} />
+          <span className="text-xs font-bold">{on ? "On" : "Off"}</span>
+          <span className={`h-6 w-11 rounded-full border-2 border-white p-0.5 transition-colors ${on ? "bg-white" : ""}`}>
+            <span className={`block size-4 rounded-full transition-transform ${on ? "translate-x-5 bg-fern" : "bg-white"}`} />
           </span>
         </span>
       )}
@@ -182,15 +187,20 @@ function SourceSwitch({ label, what, icon, on, unavailable, onChange }: SourceSw
 
 function NotThisDevice() {
   const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
-  const copy = () =>
+  const copy = () => {
+    if (!navigator.clipboard?.writeText) {
+      setCopied("failed");
+      return;
+    }
     navigator.clipboard.writeText(window.location.href).then(
       () => setCopied("yes"),
       () => setCopied("failed"),
     );
+  };
   return (
-    <div className="on-fern bg-fern px-5 py-6 text-white">
+    <div className="on-fern stage-panel px-5 py-6 text-white sm:px-8">
       <h2 className="text-xl font-bold">Recording needs a computer</h2>
-      <p className="mt-2 mb-4 text-[15px] leading-normal">
+      <p className="mt-2 mb-4 text-[15px] leading-normal text-white/90">
         The browser on this device can&apos;t record the screen. Open ScreenFern on a laptop or desktop.
       </p>
       <button type="button" className="button-solid w-full bg-white text-ink" onClick={copy}>
