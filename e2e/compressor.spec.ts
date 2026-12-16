@@ -25,6 +25,7 @@ test.beforeAll(() => {
   run("-display_rotation", "90", "-i", at("footage.mp4"), "-t", "6", "-an", "-c", "copy", at("sideways.mov"));
   run("-f", "lavfi", "-i", "color=c=gray:s=64x64:r=5:d=600", "-f", "lavfi", "-i", "anullsrc=d=600", ...BIG, at("long.mp4"));
   run("-f", "lavfi", "-i", "testsrc=s=640x360:r=30:d=4,noise=alls=20:allf=t", ...BIG.slice(0, -1), at("tiny.mp4"));
+  run("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30:d=4", "-c:v", "libvpx-vp9", "-b:v", "450k", at("small.webm"));
 });
 test.afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -176,3 +177,10 @@ for (const [width, height] of [[1366, 640], [853, 480], [1920, 1080], [768, 1024
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/compress-done-${width}.png`, fullPage: true });
   });
 }
+
+test("a small video opens on a size it can reach, ready to go", async ({ page }) => {
+  await open(page, "small.webm");
+  await expect(page.getByText(/too small/)).toHaveCount(0);
+  await expect(size(page)).toHaveAttribute("aria-invalid", "false");
+  await expect(downloadButton(page)).toBeEnabled();
+});

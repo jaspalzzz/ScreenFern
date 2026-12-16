@@ -48,12 +48,6 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
 
   const unavailable = (key: keyof SessionOptions) => key === "computerSound" && support?.computerSound === false;
 
-  const activeSummary = [
-    "Screen",
-    ...(options.microphone ? ["Mic"] : []),
-    ...(options.computerSound ? ["Computer sound"] : []),
-    ...(options.camera ? ["Camera"] : []),
-  ];
   const noAudio = !options.microphone && !options.computerSound;
 
   const handleToggle = (key: keyof SessionOptions, on: boolean) => {
@@ -126,60 +120,26 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
                 {phase.name === "starting" ? "Starting" : phase.name === "choosing" ? CHOOSE : ""}
               </p>
 
-              {/* Live summary so users always know what audio/camera is included BEFORE pressing Start */}
-              <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
-                <span className="font-bold uppercase tracking-[0.06em] text-white/75">Included:</span>
-                {activeSummary.map((item) => (
-                  <span key={item} className="inline-flex items-center gap-1 rounded-full bg-white/18 px-2.5 py-1 font-bold text-white">
-                    <span aria-hidden="true" className="text-[#9ef0c0]">✓</span>
-                    {item}
-                  </span>
-                ))}
-                {noAudio && (
-                  <span className="rounded-full border border-white/40 bg-black/25 px-2.5 py-1 font-semibold text-white/90">
-                    Muted (turn on Mic or Computer sound →)
-                  </span>
-                )}
-              </div>
+              <p role="status" className="text-sm font-semibold text-white empty:hidden mt-5">
+                {noAudio ? "No sound will be recorded. Turn on Microphone or Computer sound to add it." : ""}
+              </p>
 
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-white/90">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-white/90">
                 <p aria-hidden={!idle} className="leading-normal font-medium">
                   {idle ? "Next, pick a tab, a window or your whole screen." : phase.name === "starting" ? "Starting" : CHOOSE}
                 </p>
                 <span className="rounded-full bg-black/20 px-2.5 py-0.5 text-xs font-semibold text-white/90">Up to 1080p · 30 fps</span>
               </div>
 
-              {/* Inside the green stage: show Camera Bubble Preview when Camera is on, otherwise the compact 3-step guide */}
-              {idle && options.camera && showCameraPreview ? (
+              {idle && options.camera && showCameraPreview && (
                 <CameraBubblePreview look={look} onHide={() => setShowCameraPreview(false)} />
-              ) : (
-                <div className="mt-4 rounded-xl border border-white/15 bg-black/15 px-4 py-3 text-xs text-white/90 max-md:hidden short:hidden">
-                  <p className="leading-relaxed text-white/90">
-                    Record your screen, voice and camera in one click, then trim and download a clean MP4 — no app install, no account.
-                  </p>
-                  <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-white/15 pt-2.5">
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] font-extrabold">1</span>
-                      <span>Pick screen</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] font-extrabold">2</span>
-                      <span>Saves every 1s</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 font-semibold">
-                      <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-white/15 text-[11px] font-extrabold">3</span>
-                      <span>Trim &amp; MP4</span>
-                    </div>
-                  </div>
-                </div>
               )}
             </div>
 
             {/* Right column: unmistakably interactive settings card + camera options directly under Camera */}
             <fieldset disabled={!idle} className="min-w-0 rounded-2xl border border-white/20 bg-black/15 p-4 disabled:opacity-60">
-              <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="mb-3">
                 <legend className="text-sm font-extrabold uppercase tracking-[0.07em] text-white">Recording settings</legend>
-                <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-bold text-white/95">Tap to toggle</span>
               </div>
               <div className="grid gap-2.5">
                 {SOURCES.map(({ key, label, what, icon }) => (

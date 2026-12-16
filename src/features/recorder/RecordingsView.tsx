@@ -84,8 +84,7 @@ export function RecordingsView({ manifest, newId, downloadNow, initialManageAll 
       <>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-rule pb-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Dedicated library</p>
-            <h2 ref={heading} tabIndex={-1} id="all-recordings" className="subhead mt-1 outline-none">
+            <h2 ref={heading} tabIndex={-1} id="all-recordings" className="subhead outline-none">
               All recordings{saved ? ` (${saved.length})` : ""}
             </h2>
           </div>

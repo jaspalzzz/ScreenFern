@@ -20,7 +20,7 @@ export default function VideoTrimmerPage() {
         features={[
           "Drag handles or type exact Start at and End at timestamps",
           "Fast stream-copy trimming when cutting only the end of an MP4",
-          "100% browser-based processing with no file uploads or watermarks",
+          "Runs locally in the browser with no uploads and no watermark",
         ]}
       />
       <VideoTrimmer />

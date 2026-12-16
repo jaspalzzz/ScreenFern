@@ -122,7 +122,6 @@ export function CameraOptions({ look, onLookChange, locked }: OptionsProps & { l
       <fieldset disabled={locked} className={`min-w-0 transition-opacity ${locked ? "opacity-50" : ""}`}>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-rule pb-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-fern">Live camera editor</p>
             <h2 id="camera-options" className="text-base font-extrabold text-ink">
               Your camera
             </h2>

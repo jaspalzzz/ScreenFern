@@ -82,6 +82,21 @@ describe("the sizes offered", () => {
     expect(presetsFor(8 * MB).map(({ mb }) => mb)).toEqual(["4", "2"]);
   });
 
+  it("never offers a size the video can't reach, so a small video doesn't open on an error", () => {
+    // A 236 KB, 4-second clip: half would be 0.1 MB, below the smallest it can get.
+    const smallest = smallestBytes(4);
+    const offered = presetsFor(236_000, smallest);
+    expect(offered.length).toBeGreaterThan(0);
+    for (const { mb } of offered) {
+      expect(Number(mb) * MB).toBeGreaterThanOrEqual(smallest);
+      expect(Number(mb) * MB).toBeLessThan(236_000);
+    }
+  });
+
+  it("offers nothing when the video is already as small as it can get", () => {
+    expect(presetsFor(smallestBytes(60), smallestBytes(60))).toEqual([]);
+  });
+
   it("reads sizes however they are typed", () => {
     expect(parseMb("8")).toBe(8 * MB);
     expect(parseMb(" 2,5 mb ")).toBe(2.5 * MB);
