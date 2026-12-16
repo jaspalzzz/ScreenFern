@@ -147,14 +147,17 @@ for (const name of ["sound.m4a", "broken.mp4"]) {
 test("opens a video dropped on the page", async ({ page }) => {
   await page.goto(URL_PATH);
   await expect(page.getByRole("button", { name: "Choose a video" })).toBeVisible();
-  await page.evaluate(async () => {
-    const data = new DataTransfer();
-    data.items.add(new File(["not a video"], "dropped.mp4", { type: "video/mp4" }));
-    const over = new DragEvent("dragover", { dataTransfer: data, bubbles: true, cancelable: true });
-    document.querySelector("h2")!.dispatchEvent(over);
-    document.querySelector("h2")!.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
-  });
-  await expect(page.getByText("can't play dropped.mp4")).toBeVisible();
+  // The button is in the page before the drop listener is attached, so drop again until the page is listening.
+  await expect(async () => {
+    await page.evaluate(async () => {
+      const data = new DataTransfer();
+      data.items.add(new File(["not a video"], "dropped.mp4", { type: "video/mp4" }));
+      const over = new DragEvent("dragover", { dataTransfer: data, bubbles: true, cancelable: true });
+      document.querySelector("h2")!.dispatchEvent(over);
+      document.querySelector("h2")!.dispatchEvent(new DragEvent("drop", { dataTransfer: data, bubbles: true, cancelable: true }));
+    });
+    await expect(page.getByText("can't play dropped.mp4")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
 });
 
 test("only takes times that make sense", async ({ page }) => {

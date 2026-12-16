@@ -47,7 +47,7 @@ export default function RecordTutorialPage() {
       <AdSpace place="guideMiddle" />
       <Section title="Put your face in the right place">
         <p>ScreenFern saves your camera as a separate video, so nothing is fixed yet. Watch the recording, then drag your face to wherever it covers least. You can change its shape and size, or take it off.</p>
-        <Picture src="/guides/camera.webp" width={1200} height={778} alt="ScreenFern's camera settings: five shapes, four corners, four borders, a size slider and a mirror switch" caption="These settings appear after you stop recording." />
+        <Picture src="/guides/camera.webp" width={1200} height={958} alt="ScreenFern's camera settings: five shapes, four corners, four borders, a size slider and a mirror option" caption="These settings appear after you stop recording." />
         <Table
           head={["You're showing", "Try"]}
           rows={[

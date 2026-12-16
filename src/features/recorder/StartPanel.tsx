@@ -62,10 +62,21 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
         {phase.name === "no-sound" ? (
           <div role="alert" className="md:min-h-[244px] short:min-h-0">
             <h2 className="text-xl font-bold">Your computer&apos;s sound isn&apos;t being shared</h2>
-            <p className="mt-2 leading-normal">
-              To include it, choose again and turn on the sound switch in your browser&apos;s sharing window. If there is no switch,
-              share a single tab instead.
-            </p>
+            <p className="mt-2 leading-normal">To include it:</p>
+            <ol className="mt-3 max-w-2xl list-decimal space-y-2 pl-6 leading-normal marker:font-bold">
+              <li>
+                Press <strong>Choose again</strong>.
+              </li>
+              <li>
+                In your browser&apos;s sharing window, pick the <strong>tab</strong> that&apos;s playing the sound. A window or your whole screen
+                often can&apos;t share sound.
+              </li>
+              <li>
+                Turn on the <strong>sound switch</strong>
+                <SwitchPicture />
+                in the sharing window, then press Share.
+              </li>
+            </ol>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <button
                 type="button"
@@ -179,6 +190,15 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
         {support && <LowSpace changes={savedChanges} />}
       </div>
     </>
+  );
+}
+
+/** A small drawing of a switch turned on, so it is easy to spot in the browser's window. */
+function SwitchPicture() {
+  return (
+    <span aria-hidden="true" className="mx-1.5 inline-block h-4 w-7 translate-y-0.5 rounded-full bg-white p-0.5">
+      <span className="ml-auto block size-3 rounded-full bg-fern" />
+    </span>
   );
 }
 

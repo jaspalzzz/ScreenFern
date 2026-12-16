@@ -329,6 +329,11 @@ test("asks before recording without the computer's sound", async ({ page }) => {
   await page.getByLabel("Computer sound").check();
   await startButton(page).click();
   await expect(page.getByText("sound isn't being shared")).toBeVisible();
+  // The way to fix it is spelled out step by step: pick a tab, and turn on its sound switch.
+  const steps = page.getByRole("alert").getByRole("listitem");
+  await expect(steps).toHaveCount(3);
+  await expect(steps.nth(1)).toContainText("tab");
+  await expect(steps.nth(2)).toContainText("sound switch");
   await page.getByRole("button", { name: "Record without it" }).click();
   await expect(page.getByRole("button", { name: "Stop and save" })).toBeVisible({ timeout: 10_000 });
 });

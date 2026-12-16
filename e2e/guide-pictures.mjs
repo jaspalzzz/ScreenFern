@@ -5,6 +5,10 @@ import { writeFileSync } from "node:fs";
 const BASE = process.env.BASE_URL ?? "http://localhost:3210/";
 const b = await chromium.launch({ channel: "chrome", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
 const p = await (await b.newContext({ viewport: { width: 860, height: 900 }, deviceScaleFactor: 2 })).newPage();
+// Keep the development badge out of the pictures.
+await p.addInitScript(() => {
+  addEventListener("DOMContentLoaded", () => document.head.append(Object.assign(document.createElement("style"), { textContent: "nextjs-portal{display:none}" })));
+});
 // Chrome makes the WebP itself, so nothing else needs installing.
 const take = async (name, target) => {
   const png = (await target.screenshot()).toString("base64");
@@ -22,6 +26,12 @@ const take = async (name, target) => {
 
 await p.goto(BASE);
 await p.waitForTimeout(1500);
+// Computer sound starts off; the pictures show it on.
+const computerSound = p.getByLabel("Computer sound");
+if (!(await computerSound.isChecked())) await computerSound.check();
+await p.evaluate(() => document.activeElement?.blur());
+await p.mouse.move(0, 0);
+await p.waitForTimeout(600);
 await take("start", p.locator("[data-start]"));
 
 await p.evaluate(() => {
