@@ -326,6 +326,7 @@ test("asks before recording without the computer's sound", async ({ page }) => {
     navigator.mediaDevices.getDisplayMedia = (o) => real({ ...o, audio: false });
   });
   await page.goto("/");
+  await page.getByLabel("Computer sound").check();
   await startButton(page).click();
   await expect(page.getByText("sound isn't being shared")).toBeVisible();
   await page.getByRole("button", { name: "Record without it" }).click();

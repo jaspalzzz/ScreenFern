@@ -68,7 +68,7 @@ export default function RecordMeetingPage() {
             <strong>Join in the browser, not the app.</strong> Zoom's is at <a href="https://app.zoom.us/wc/">app.zoom.us/wc</a>. For Teams, open the invitation link and choose to continue in the browser.
           </li>
           <li>
-            <strong>Open <a href="/">ScreenFern</a> in a second tab.</strong> Leave Microphone and Computer sound switched on. Press Start recording.
+            <strong>Open <a href="/">ScreenFern</a> in a second tab.</strong> Switch on Microphone and Computer sound. Press Start recording.
           </li>
           <li>
             <strong>Choose the meeting's tab.</strong> In Chrome's window, pick the tab and turn on the switch for its sound. If you miss the switch, ScreenFern stops and tells you before it records anything.

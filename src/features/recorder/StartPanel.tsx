@@ -64,7 +64,14 @@ export function StartPanel({ recorder, onStart, sources, savedChanges, look, onL
               }}>
                 Choose again
               </button>
-              <button type="button" className="button-line" onClick={recorder.recordAnyway}>
+              <button
+                type="button"
+                className="button-line"
+                onClick={() => {
+                  sources.set({ computerSound: false });
+                  recorder.recordAnyway();
+                }}
+              >
                 Record without it
               </button>
             </div>

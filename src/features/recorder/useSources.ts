@@ -5,7 +5,7 @@ import type { SessionOptions } from "@/lib/capture/session";
 import { detectSupport, type CaptureSupport } from "@/lib/capture/support";
 import { useStored } from "./useStored";
 
-const DEFAULT_SOURCES: SessionOptions = { microphone: true, computerSound: true, camera: false };
+const DEFAULT_SOURCES: SessionOptions = { microphone: true, computerSound: false, camera: false };
 
 function readSources(value: unknown): SessionOptions | null {
   if (typeof value !== "object" || value === null) return null;
