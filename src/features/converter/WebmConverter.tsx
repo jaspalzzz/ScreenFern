@@ -60,10 +60,6 @@ export function WebmConverter() {
   return (
     <>
       <div className="mt-6 mb-5 max-md:mt-4 max-md:mb-3 short:my-3">
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-fern-border bg-fern-soft px-3 py-1 text-xs font-bold text-fern-deep max-md:hidden short:hidden">
-          <span aria-hidden="true" className="size-2 rounded-full bg-fern" />
-          100% In-Browser · Batch Convert · Nothing Uploaded
-        </p>
         <h1 className="headline text-[length:min(5vw,64px)] leading-[0.95] tracking-[-0.015em] max-md:text-[length:min(9.6vw,54px)]">
           WebM to MP4 converter. <br className="md:hidden" />
           No upload.

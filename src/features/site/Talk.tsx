@@ -20,10 +20,10 @@ export function Steps({ steps }: { steps: { title: string; text: string }[] }) {
     <ol className="mt-6 grid gap-5 md:grid-cols-3">
       {steps.map(({ title, text }, index) => (
         <li key={title} className="ui-card p-6">
-          <span aria-hidden="true" className="text-xs font-extrabold tracking-[0.12em] text-fern">
-            STEP {String(index + 1).padStart(2, "0")}
-          </span>
-          <h3 className="mt-2 text-lg font-bold tracking-[-0.01em] text-ink">{title}</h3>
+          <h3 className="text-lg font-bold tracking-[-0.01em] text-ink">
+            <span className="mr-1.5 text-fern tabular-nums">{index + 1}.</span>
+            {title}
+          </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">{text}</p>
         </li>
       ))}

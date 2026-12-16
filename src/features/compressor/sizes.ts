@@ -20,14 +20,25 @@ export interface Preset {
   mb: string;
 }
 
-/** The sizes worth offering for a video this big: only ones that would make it smaller. */
-export function presetsFor(bytes: number): Preset[] {
-  const fixed = [
+/** Rounds up to a tenth of a MB, so that an offered size is never below what was asked for. */
+const roundedUpMb = (bytes: number) => String(Math.ceil((10 * bytes) / MB) / 10);
+
+/**
+ * The sizes worth offering for a video this big: only ones that would make it smaller and that it can reach.
+ * `smallest` is the least the video can shrink to (0 while its length isn't known).
+ */
+export function presetsFor(bytes: number, smallest = 0): Preset[] {
+  const reachable = ({ mb }: Preset) => Number(mb) * MB < bytes && Number(mb) * MB >= smallest;
+  const all = [
     { label: `Email (${EMAIL_MB} MB)`, mb: String(EMAIL_MB) },
     { label: `${CHAT_MB} MB`, mb: String(CHAT_MB) },
-  ].filter(({ mb }) => Number(mb) * MB < bytes);
-  const all = [...fixed, { label: "Half", mb: inMb(bytes / 2) }, { label: "Quarter", mb: inMb(bytes / 4) }];
-  return all.filter(({ mb }, i) => all.findIndex((other) => other.mb === mb) === i).slice(0, 3);
+    { label: "Half", mb: inMb(bytes / 2) },
+    { label: "Quarter", mb: inMb(bytes / 4) },
+  ].filter(reachable);
+  const offered = all.filter(({ mb }, i) => all.findIndex((other) => other.mb === mb) === i).slice(0, 3);
+  if (offered.length > 0 || smallest === 0) return offered;
+  const least = { label: "Smallest", mb: roundedUpMb(smallest) };
+  return reachable(least) ? [least] : [];
 }
 
 /** "holiday.mov" → "holiday-small.mp4" */

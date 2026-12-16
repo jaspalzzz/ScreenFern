@@ -9,8 +9,7 @@ const RESULTS = [
 export function CompressorSample() {
   return (
     <section aria-labelledby="sample" className="ui-card mt-16 p-6 max-md:mt-12 sm:p-8">
-      <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Real measurement</p>
-      <h2 id="sample" className="subhead mt-2 max-w-4xl">
+      <h2 id="sample" className="subhead max-w-4xl">
         One 32 MB video, four ways
       </h2>
       <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-muted">

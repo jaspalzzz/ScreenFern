@@ -205,5 +205,7 @@ function RenameForm({ name, onSave, onCancel }: { name: string; onSave: (name: s
 function Thumbnail({ manifest }: { manifest: RecordingManifest }) {
   const url = useSourceUrl(manifest.id, manifest.sources.find((s) => s.kind === "screen")?.fileName);
   if (!url || url === UNREADABLE) return null;
-  return <video aria-hidden="true" tabIndex={-1} src={url} preload="metadata" muted playsInline className="size-full object-cover" />;
+  // "metadata" (even with #t=) leaves a fresh recording black in Chrome: no frame is decoded until there is picture data.
+  // The file is local, so "auto" reads from disk, never the network.
+  return <video aria-hidden="true" tabIndex={-1} src={url} preload="auto" muted playsInline className="size-full object-cover" />;
 }

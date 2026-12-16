@@ -20,7 +20,7 @@ export default function WebmToMp4Page() {
         features={[
           "Batch convert one or multiple WebM files sequentially",
           "Outputs H.264 video and AAC audio MP4 compatible with iPhone and desktop apps",
-          "100% local browser conversion with no uploads or watermarks",
+          "Runs locally in the browser with no uploads and no watermark",
         ]}
       />
       <WebmConverter />

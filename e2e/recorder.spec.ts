@@ -629,3 +629,28 @@ test("the options sit beside Start, never move it, and are remembered", async ({
   await page.reload();
   await expect(microphone).not.toBeChecked();
 });
+
+test("a saved recording's card shows a picture, not a black box", async ({ page }) => {
+  await page.goto("/");
+  await record(page, 3);
+  await page.getByRole("button", { name: "Stop and save" }).click();
+  await expect(page.getByRole("heading", { name: "All recordings (1)" })).toBeVisible();
+  // The fake screen is bright green, so a painted frame has a bright pixel in its middle.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const video = document.querySelector<HTMLVideoElement>("li video[aria-hidden='true']");
+          if (!video || video.readyState < 2) return 0;
+          const canvas = document.createElement("canvas");
+          canvas.width = 8;
+          canvas.height = 8;
+          const context = canvas.getContext("2d")!;
+          context.drawImage(video, 0, 0, 8, 8);
+          const [r = 0, g = 0, b = 0] = context.getImageData(4, 4, 1, 1).data;
+          return r + g + b;
+        }),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(60);
+});

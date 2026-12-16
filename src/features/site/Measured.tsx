@@ -11,8 +11,7 @@ export function Measured({ heading, rows, children }: MeasuredProps) {
   return (
     <section aria-labelledby="measured" className="ui-card mt-16 grid gap-x-12 gap-y-6 p-6 max-md:mt-12 sm:p-8 md:grid-cols-2">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Real measurement</p>
-        <h2 id="measured" className="subhead mt-2">
+        <h2 id="measured" className="subhead">
           {heading}
         </h2>
         <p className="mt-3 max-w-xl text-[15.5px] leading-relaxed text-muted">{children}</p>

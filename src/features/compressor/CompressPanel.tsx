@@ -13,8 +13,11 @@ import { MB, compressedName, parseMb, presetsFor } from "./sizes";
 const NO_SIZE = 0;
 
 export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
-  const presets = presetsFor(file.size);
-  const [typed, setTyped] = useState(presets[0]?.mb ?? "");
+  // Offered for the whole video, so the choices don't shift while the ends are dragged.
+  const presets = presetsFor(file.size, length > 0 ? smallestBytes(length) : 0);
+  // null until a size is typed or picked: the first offer is used, once the video's length is known.
+  const [chosen, setTyped] = useState<string | null>(null);
+  const typed = chosen ?? presets[0]?.mb ?? "";
   const target = parseMb(typed) ?? NO_SIZE;
   const wish = useMemo<ExportChoice>(() => ({ look: null, trim, targetBytes: target }), [target, trim]);
 
@@ -24,7 +27,9 @@ export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
     length === 0
       ? "Waiting to find out how long your video is."
       : target === NO_SIZE
-        ? "Type the size you want, in MB."
+        ? chosen === null && presets.length === 0 && smallestBytes(length) >= file.size
+          ? `At ${formatBytes(file.size)}, your video is already about as small as it can get.`
+          : "Type the size you want, in MB."
         : target >= file.size
           ? `Your video is already ${formatBytes(file.size)}. Choose a smaller size.`
           : target < smallest

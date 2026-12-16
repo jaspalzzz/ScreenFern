@@ -73,10 +73,6 @@ export function WebcamRecorder({ about }: { about: ReactNode }) {
   return (
     <>
       <div className="mt-6 mb-5 max-md:mt-4 max-md:mb-3 short:my-3">
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-fern-border bg-fern-soft px-3 py-1 text-xs font-bold text-fern-deep max-md:hidden short:hidden">
-          <span aria-hidden="true" className="size-2 rounded-full bg-fern" />
-          100% In-Browser · Camera Stays Private · Saved As You Go
-        </p>
         <h1
           ref={heading}
           tabIndex={-1}

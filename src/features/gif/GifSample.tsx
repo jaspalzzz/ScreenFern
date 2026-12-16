@@ -28,8 +28,7 @@ export function GifSample() {
         </button>
       </div>
       <div className="lg:col-span-5">
-        <p className="text-xs font-bold uppercase tracking-[0.09em] text-fern">Real sample</p>
-        <h2 id="sample" className="subhead mt-2 mb-3">
+        <h2 id="sample" className="subhead mb-3">
           A real one, at every size
         </h2>
         <p className="text-[15.5px] leading-relaxed text-muted">
