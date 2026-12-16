@@ -21,9 +21,9 @@ interface RecordingListProps {
 
 export function RecordingList({ recordings, ...rest }: RecordingListProps) {
   return (
-    <ul className={rest.asCards ? (recordings.length > 1 ? "grid gap-6 sm:grid-cols-2 md:grid-cols-3" : "border-b-2 border-ink") : "border-b-2 border-ink"}>
+    <ul className={rest.asCards ? "grid gap-5 sm:grid-cols-2 lg:grid-cols-3" : "border-b-2 border-ink"}>
       {recordings.map((recording) => (
-        <Item key={recording.id} recording={recording} alone={rest.asCards && recordings.length === 1} {...rest} />
+        <Item key={recording.id} recording={recording} alone={false} {...rest} />
       ))}
     </ul>
   );
@@ -65,9 +65,10 @@ function Item({ recording: { id, manifest, bytes }, asCards, alone, openId, newI
     });
 
   const picture = (
-    <span className={`relative block aspect-video shrink-0 overflow-hidden bg-ink ${asCards ? `w-full border border-rule ${alone ? "sm:w-72" : ""}` : "w-24"}`}>
+    <span className={`relative block aspect-video shrink-0 overflow-hidden rounded-lg bg-ink ${asCards ? `w-full border border-rule ${alone ? "sm:w-72" : ""}` : "w-24"}`}>
       {manifest && <Thumbnail manifest={manifest} />}
-      {asCards && length && <span className="absolute right-2 bottom-2 bg-ink px-1.5 text-xs font-semibold text-white">{length}</span>}
+      {asCards && id === openId && <span className="absolute top-2 left-2 rounded-full bg-fern px-2 py-0.5 text-[11px] font-bold text-white shadow-xs">Editing</span>}
+      {asCards && length && <span className="absolute right-2 bottom-2 rounded-md bg-ink/90 px-1.5 py-0.5 text-xs font-semibold text-white">{length}</span>}
     </span>
   );
   const words = (
@@ -89,7 +90,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, alone, openId, newI
 
   if (doing === "deleting") {
     return (
-      <li className="border-t-2 border-ink bg-surface p-3">
+      <li className={asCards ? "ui-card bg-surface p-4" : "border-t-2 border-ink bg-surface p-3"}>
         <p className="mb-3 font-semibold">Delete this recording? You can&apos;t undo this.</p>
         <span className="flex gap-2.5">
           <button type="button" className="button-solid bg-ink py-2 text-white" onClick={() => void attempt(onRemove(id), "This couldn't be deleted. Close other ScreenFern tabs and try again.")}>
@@ -104,7 +105,7 @@ function Item({ recording: { id, manifest, bytes }, asCards, alone, openId, newI
   }
   if (doing === "renaming" && manifest) {
     return (
-      <li className="border-t-2 border-ink bg-surface p-3">
+      <li className={asCards ? "ui-card bg-surface p-4" : "border-t-2 border-ink bg-surface p-3"}>
         <RenameForm
           name={manifest.name ?? ""}
           onCancel={() => setDoing("nothing")}
@@ -114,17 +115,23 @@ function Item({ recording: { id, manifest, bytes }, asCards, alone, openId, newI
     );
   }
   return (
-    <li className={`border-t-2 border-ink transition-colors ${asCards ? "flex flex-col" : id === openId ? "bg-surface" : "hover:bg-surface"}`}>
+    <li
+      className={
+        asCards
+          ? `ui-card flex flex-col p-3.5 transition-colors ${id === openId ? "border-fern ring-1 ring-fern/25" : "hover:border-fern/60"}`
+          : `border-t-2 border-ink transition-colors ${id === openId ? "bg-surface" : "hover:bg-surface"}`
+      }
+    >
       <div className={alone ? "flex gap-x-4 max-sm:flex-col sm:items-center" : asCards ? "flex flex-1 flex-col justify-between" : "flex items-center"}>
         {manifest ? (
-          <button type="button" disabled={locked} aria-current={id === openId || undefined} className={layout} onClick={() => onOpen(manifest)}>
+          <button type="button" disabled={locked} aria-current={id === openId || undefined} className={asCards ? "block w-full space-y-2.5 text-left" : layout} onClick={() => onOpen(manifest)}>
             {summary}
             <span className="sr-only">Open recording</span>
           </button>
         ) : (
-          <div className={layout}>{summary}</div>
+          <div className={asCards ? "block w-full space-y-2.5 text-left" : layout}>{summary}</div>
         )}
-        <div className={`flex items-center ${alone ? "gap-x-1 max-sm:mb-3" : asCards ? "mt-2" : ""}`}>
+        <div className={`flex items-center ${asCards ? "mt-3 border-t border-rule pt-2.5" : ""}`}>
           {manifest && onDownload && (
             <button type="button" aria-label={`Download: ${name}`} className="button-line mr-auto px-4 py-2 text-[15px]" onClick={() => onDownload(manifest)}>
               Download

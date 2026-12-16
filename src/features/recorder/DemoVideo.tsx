@@ -33,7 +33,7 @@ export function DemoVideo() {
           <span className="absolute inset-0 grid place-items-end p-[4%]">
             <span className="button-solid button-main flex items-baseline gap-2.5 text-[clamp(17px,1.9vw,24px)] leading-tight">
               <span aria-hidden="true">▶</span> Play
-              <span className="text-[0.7em] font-medium">37 seconds</span>
+              <span className="text-[0.7em] font-medium">25 seconds</span>
             </span>
           </span>
         </button>

@@ -22,7 +22,7 @@ interface ReviewProps {
 
 /** The saved recordings, opened at one of them, with word of how the latest went. */
 export function Review({ recorder, phase, heading, look, onLookChange, onRecordAgain }: ReviewProps) {
-  const { manifest, isNew, problem, downloadNow } = phase;
+  const { manifest, isNew, problem, downloadNow, manageAll } = phase;
   return (
     <section className="rise-in pt-6">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -37,6 +37,7 @@ export function Review({ recorder, phase, heading, look, onLookChange, onRecordA
         manifest={manifest}
         newId={recorder.newId}
         downloadNow={downloadNow}
+        initialManageAll={manageAll}
         look={look}
         onLookChange={onLookChange}
         onOpen={recorder.review}

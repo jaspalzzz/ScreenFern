@@ -35,10 +35,10 @@ export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>
-      <div className="mb-5">
-        <label className="block font-semibold">
+      <div className="ui-card mb-4 p-4">
+        <label className="block text-sm font-bold text-ink">
           Make it smaller than
-          <span className="mt-1 flex items-center rounded-[10px] border-2 border-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
+          <span className="mt-1.5 flex items-center rounded-xl border-2 border-ink bg-white has-focus-visible:outline-3 has-focus-visible:outline-offset-4">
             <input
               type="text"
               inputMode="decimal"
@@ -55,14 +55,14 @@ export function CompressPanel({ file, trim, length, locked, onBusy }: Clip) {
             </span>
           </span>
         </label>
-        <div role="group" aria-label="Ready-made sizes" className="mt-2 flex flex-wrap gap-2">
+        <div role="group" aria-label="Ready-made sizes" className="mt-2.5 flex flex-wrap gap-2">
           {presets.map(({ label, mb }) => (
             <button
               key={label}
               type="button"
               aria-pressed={typed === mb}
               disabled={locked}
-              className="min-h-11 rounded-[10px] border-2 border-ink px-3 text-sm font-semibold disabled:opacity-50 aria-pressed:bg-ink aria-pressed:text-white"
+              className="min-h-10 rounded-xl border-2 border-rule bg-surface/60 px-3 text-xs font-bold text-ink transition-colors hover:border-fern disabled:opacity-50 aria-pressed:border-fern aria-pressed:bg-fern aria-pressed:text-white"
               onClick={() => setTyped(mb)}
             >
               {label}

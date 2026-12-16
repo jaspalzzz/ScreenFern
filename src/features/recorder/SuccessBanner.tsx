@@ -18,7 +18,7 @@ export function SuccessBanner({ manifest, detail, onRecordAgain }: { manifest: R
   }, []);
 
   return (
-    <div ref={banner} tabIndex={-1} className="outline-none rise-in on-fern mb-6 flex items-center gap-4 max-sm:flex-wrap bg-fern px-5 py-3 text-white">
+    <div ref={banner} tabIndex={-1} className="outline-none rise-in on-fern stage-panel mb-5 flex items-center gap-4 max-sm:flex-wrap px-5 py-3 text-white">
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-10 shrink-0" fill="none" stroke="currentColor" strokeWidth="3">
         <path className="draw-in" pathLength="1" d="M4 13l5 5L20 6" />
       </svg>

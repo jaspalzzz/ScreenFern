@@ -69,7 +69,7 @@ test("after stopping, says it worked and lists the recording", async ({ page }) 
   await page.getByRole("button", { name: "Stop and save" }).click();
   await expect(page.getByText(/^Recording saved · 00:0\d/)).toBeInViewport();
   await expect(page).toHaveTitle(/Recording saved/);
-  await expect(page.getByRole("heading", { name: "All recordings (1)" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "All recordings (1)" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play", exact: true })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("button", { name: /New.*Open recording/ })).toBeVisible();
   // Reload stays with the recordings; Back returns to the start.

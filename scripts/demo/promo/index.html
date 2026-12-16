@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Archivo";
+        src: url("./archivo.woff2") format("woff2");
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        font-display: block;
+      }
+
+      :root {
+        --bg: #070b09;
+        --panel: #101714;
+        --panel-border: rgba(255, 255, 255, 0.12);
+        --fern: #1f7a4d;
+        --fern-bright: #34d399;
+        --fern-deep: #145334;
+        --record: #ef4444;
+        --ink: #ffffff;
+        --muted: #a7b5ae;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+      }
+
+      /* Persistent cinematic backdrop */
+      .backdrop {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .backdrop-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+        background-size: 64px 64px;
+      }
+
+      .glow-orb-1 {
+        position: absolute;
+        width: 1100px;
+        height: 1100px;
+        top: -360px;
+        left: 410px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(31, 122, 77, 0.38) 0%, rgba(31, 122, 77, 0.08) 45%, transparent 70%);
+      }
+
+      .glow-orb-2 {
+        position: absolute;
+        width: 900px;
+        height: 900px;
+        bottom: -420px;
+        right: -140px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(52, 211, 153, 0.2) 0%, transparent 65%);
+      }
+
+      .scene {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 56px 96px;
+      }
+
+      .scene-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .mask-line {
+        overflow: hidden;
+        padding-bottom: 6px;
+      }
+
+      .display-xl {
+        font-size: 118px;
+        font-weight: 800;
+        font-stretch: 72%;
+        line-height: 0.96;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      .display-lg {
+        font-size: 68px;
+        font-weight: 800;
+        font-stretch: 72%;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      .accent {
+        color: var(--fern-bright);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.35);
+        background: rgba(31, 122, 77, 0.22);
+        color: #a7f3d0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .pill-row {
+        display: flex;
+        gap: 18px;
+        margin-top: 40px;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 26px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #eef5f1;
+      }
+
+      .pill-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--fern-bright);
+      }
+
+      /* Browser Window + Real ScreenFern Header */
+      .browser-frame {
+        width: 1520px;
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: #fafaf8;
+        color: #0e0e0e;
+        box-shadow: 0 48px 110px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+      }
+
+      .sf-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 36px;
+        background: #ffffff;
+        border-bottom: 1px solid #e7e5df;
+      }
+
+      .sf-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 21px;
+        font-weight: 800;
+        font-stretch: 75%;
+        letter-spacing: 0.01em;
+        color: #0e0e0e;
+      }
+
+      .sf-nav-links {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #4b4b45;
+      }
+
+      .sf-nav-pill {
+        padding: 7px 14px;
+        border-radius: 999px;
+      }
+
+      .sf-nav-pill.active {
+        background: #0e0e0e;
+        color: #ffffff;
+      }
+
+      /* Scene 2: Current Hero & StartPanel UI */
+      .hero-top {
+        padding: 20px 36px 0;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        border: 1px solid #cde5d6;
+        background: #eef7f1;
+        color: #166534;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .hero-title {
+        margin-top: 8px;
+        font-size: 40px;
+        font-weight: 800;
+        font-stretch: 72%;
+        letter-spacing: -0.02em;
+        color: #0e0e0e;
+      }
+
+      .sf-stage {
+        margin: 16px 36px 26px;
+        padding: 28px 34px;
+        border-radius: 22px;
+        background: linear-gradient(145deg, #1f7a4d 0%, #145334 100%);
+        color: #ffffff;
+        display: grid;
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 32px;
+        align-items: start;
+      }
+
+      .cta-btn {
+        position: relative;
+        height: 142px;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #ffffff 0%, #edf4ef 100%);
+        color: #0e0e0e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        font-size: 36px;
+        font-weight: 800;
+        font-stretch: 80%;
+        box-shadow: 0 8px 0 #0b3a22, 0 20px 34px rgba(0, 0, 0, 0.32);
+      }
+
+      .rec-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #d3222a;
+        box-shadow: 0 0 0 7px rgba(211, 34, 42, 0.2);
+      }
+
+      .click-ring {
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        border: 4px solid #34d399;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .included-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 18px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .inc-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+      }
+
+      .inc-check {
+        color: #9ef0c0;
+      }
+
+      .stage-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 500;
+      }
+
+      .stage-spec {
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.22);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      /* Left lower slot: swaps from 3-step guide to CameraBubblePreview */
+      .left-slot {
+        position: relative;
+        margin-top: 16px;
+        height: 190px;
+      }
+
+      .step-guide {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(0, 0, 0, 0.16);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .step-guide p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .step-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .step-num {
+        display: inline-grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        font-size: 11px;
+        font-weight: 800;
+        margin-right: 6px;
+      }
+
+      .cam-preview-box {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(0, 0, 0, 0.22);
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        opacity: 0;
+      }
+
+      .preview-screen {
+        position: relative;
+        width: 248px;
+        height: 152px;
+        flex-shrink: 0;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #141715;
+        padding: 12px;
+        overflow: hidden;
+      }
+
+      .preview-avatar {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        background: #eef7f1;
+        color: #145334;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+      }
+
+      .settings-card {
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(0, 0, 0, 0.16);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .settings-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        margin-bottom: 2px;
+      }
+
+      .toggle-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 14px;
+        border-radius: 13px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(0, 0, 0, 0.2);
+        color: #ffffff;
+      }
+
+      .toggle-item.is-on {
+        border-color: #ffffff;
+        background: #ffffff;
+        color: #0e0e0e;
+      }
+
+      .toggle-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .toggle-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .toggle-item.is-on .toggle-icon {
+        background: rgba(31, 122, 77, 0.12);
+        color: #1f7a4d;
+      }
+
+      .toggle-title {
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .toggle-sub {
+        font-size: 12px;
+        opacity: 0.72;
+        margin-top: 1px;
+      }
+
+      .toggle-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .toggle-state {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+      }
+
+      .switch-pill {
+        width: 46px;
+        height: 24px;
+        border-radius: 999px;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        padding: 2px;
+        display: flex;
+        align-items: center;
+      }
+
+      .switch-pill.on {
+        border-color: #1f7a4d;
+        background: #1f7a4d;
+      }
+
+      .switch-knob {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+      }
+
+      /* Face bubble shape picker under Camera in Scene 2 */
+      .s2-shapes-wrap {
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        background: rgba(0, 0, 0, 0.22);
+        padding: 10px 12px 12px;
+        opacity: 0;
+      }
+
+      .s2-shapes-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+        margin-top: 8px;
+      }
+
+      .s2-shape-btn {
+        position: relative;
+        height: 58px;
+        border-radius: 10px;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        background: rgba(0, 0, 0, 0.2);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .s2-shape-btn.active {
+        border-color: #ffffff;
+        background: #ffffff;
+        color: #145334;
+      }
+
+      .check-badge {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #1f7a4d;
+        color: #ffffff;
+        display: grid;
+        place-items: center;
+        z-index: 10;
+      }
+
+      /* Animated cursor */
+      .cursor {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 44px;
+        height: 44px;
+        pointer-events: none;
+        z-index: 30;
+        filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+      }
+
+      /* Scene 3: Crash-Safe Studio HUD */
+      .hud-card {
+        width: 1180px;
+        margin-top: 38px;
+        border-radius: 28px;
+        border: 1px solid rgba(52, 211, 153, 0.3);
+        background: linear-gradient(160deg, #101815 0%, #0a0f0d 100%);
+        padding: 44px 52px;
+        box-shadow: 0 40px 90px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      }
+
+      .hud-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .rec-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+      }
+
+      .saved-badge {
+        padding: 10px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(52, 211, 153, 0.5);
+        background: rgba(31, 122, 77, 0.25);
+        color: #86efac;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .hud-mid {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-top: 26px;
+      }
+
+      .hud-timer {
+        font-size: 144px;
+        font-weight: 800;
+        font-stretch: 72%;
+        line-height: 0.9;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .waveform {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 92px;
+        padding-bottom: 10px;
+      }
+
+      .wave-bar {
+        width: 10px;
+        height: 84px;
+        border-radius: 6px;
+        background: linear-gradient(180deg, #34d399 0%, #1f7a4d 100%);
+        transform-origin: bottom center;
+      }
+
+      .seg-bar {
+        display: grid;
+        grid-template-columns: repeat(24, 1fr);
+        gap: 8px;
+        margin-top: 32px;
+      }
+
+      .seg {
+        height: 26px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .hud-foot {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        font-size: 19px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      /* Scene 4: Current Output / Review Screen UI */
+      .output-body {
+        padding: 20px 32px 26px;
+      }
+
+      .saved-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 20px;
+        border-radius: 14px;
+        background: linear-gradient(145deg, #1f7a4d 0%, #145334 100%);
+        color: #ffffff;
+        margin-bottom: 18px;
+      }
+
+      .editor-shell {
+        display: grid;
+        grid-template-columns: 1.52fr 0.92fr;
+        gap: 22px;
+        align-items: start;
+      }
+
+      .video-canvas {
+        position: relative;
+        height: 492px;
+        border-radius: 18px;
+        background: #0e1110;
+        overflow: hidden;
+        padding: 22px 22px 18px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .mock-ui-card {
+        width: 100%;
+        height: 368px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(155deg, #18221e 0%, #0f1512 100%);
+        padding: 22px;
+      }
+
+      .mock-row {
+        height: 18px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.12);
+        margin-bottom: 14px;
+      }
+
+      .mock-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-top: 22px;
+      }
+
+      .mock-mini {
+        height: 162px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .cam-bubble {
+        position: absolute;
+        right: 42px;
+        bottom: 124px;
+        width: 118px;
+        height: 118px;
+        border-radius: 59px;
+        border: 4px solid #ffffff;
+        background: linear-gradient(160deg, #dcfce7 0%, #86efac 100%);
+        color: #145334;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      }
+
+      .trim-track {
+        position: relative;
+        height: 34px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+
+      .trim-keep {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(90deg, #1f7a4d, #2ea86b);
+        border-left: 12px solid #ffffff;
+        border-right: 12px solid #ffffff;
+      }
+
+      .player-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 10px;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .ctrl-btn {
+        padding: 5px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      /* Current UI Right Sidebar: Green Download card + White Live Camera Editor card */
+      .side-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .dl-card {
+        border-radius: 16px;
+        background: linear-gradient(145deg, #1f7a4d 0%, #145334 100%);
+        padding: 16px;
+      }
+
+      .dl-btn {
+        height: 54px;
+        border-radius: 12px;
+        background: #ffffff;
+        color: #0e0e0e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        font-weight: 800;
+        box-shadow: 0 5px 0 #0b3a22;
+      }
+
+      .cam-card-light {
+        border-radius: 16px;
+        border: 1px solid #e4e2dc;
+        background: #ffffff;
+        color: #0e0e0e;
+        padding: 16px 18px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      .cam-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eceae4;
+      }
+
+      .cam-eyebrow {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: #1f7a4d;
+      }
+
+      .cam-sec-label {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6b6b63;
+        margin-top: 12px;
+        margin-bottom: 7px;
+      }
+
+      .cam-shapes-5 {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 7px;
+      }
+
+      .shape-tile {
+        position: relative;
+        height: 58px;
+        border-radius: 11px;
+        border: 2px solid #e2e0d9;
+        background: #fafaf8;
+        color: #0e0e0e;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .shape-tile.active {
+        border-color: #1f7a4d;
+        background: #1f7a4d;
+        color: #ffffff;
+      }
+
+      .shape-tile .check-badge {
+        background: #ffffff;
+        color: #1f7a4d;
+      }
+
+      .row-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+
+      .mini-tile {
+        position: relative;
+        height: 44px;
+        border-radius: 10px;
+        border: 2px solid #e2e0d9;
+        background: #fafaf8;
+        display: grid;
+        place-items: center;
+      }
+
+      .mini-tile.active {
+        border-color: #1f7a4d;
+        background: #1f7a4d;
+        color: #ffffff;
+      }
+
+      .mini-tile .check-badge {
+        background: #ffffff;
+        color: #1f7a4d;
+      }
+
+      .size-row {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #eceae4;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .size-track {
+        flex: 1;
+        height: 6px;
+        border-radius: 999px;
+        background: #e5e3dc;
+        position: relative;
+      }
+
+      .size-fill {
+        width: 38%;
+        height: 100%;
+        border-radius: 999px;
+        background: #1f7a4d;
+      }
+
+      .size-thumb {
+        position: absolute;
+        left: 38%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #1f7a4d;
+      }
+
+      /* Scene 5: 5 Companion Tools */
+      .suite-grid {
+        width: 1580px;
+        margin-top: 52px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 24px;
+      }
+
+      .tool-card {
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+        padding: 34px 26px;
+      }
+
+      .tool-badge {
+        display: inline-grid;
+        place-items: center;
+        height: 52px;
+        padding: 0 18px;
+        border-radius: 14px;
+        background: rgba(31, 122, 77, 0.35);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #86efac;
+        font-size: 18px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .tool-name {
+        margin-top: 22px;
+        font-size: 28px;
+        font-weight: 800;
+        font-stretch: 82%;
+      }
+
+      .tool-desc {
+        margin-top: 10px;
+        font-size: 18px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      /* Scene 6: End Lockup */
+      .end-logo {
+        width: 148px;
+        height: 148px;
+        border-radius: 38px;
+        background: #ffffff;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 24px 70px rgba(31, 122, 77, 0.55);
+      }
+
+      .end-cta {
+        margin-top: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+        padding: 22px 44px;
+        border-radius: 999px;
+        background: #ffffff;
+        color: #0e0e0e;
+        font-size: 30px;
+        font-weight: 800;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="25"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Persistent Studio Backdrop -->
+      <div class="backdrop">
+        <div class="backdrop-grid"></div>
+        <div id="orb1" class="glow-orb-1"></div>
+        <div id="orb2" class="glow-orb-2"></div>
+      </div>
+
+      <!-- SCENE 1: CINEMATIC BRAND HOOK (0.0s - 3.8s) -->
+      <div id="scene1" class="clip scene" data-start="0" data-duration="3.8" data-track-index="0">
+        <div id="s1-inner" class="scene-inner">
+          <div id="s1-mark" class="end-logo" style="width: 112px; height: 112px; border-radius: 28px; margin-bottom: 34px;">
+            <svg viewBox="4 2 60 60" width="68" height="68" aria-hidden="true">
+              <path fill="#1f7a4d" stroke="#1f7a4d" stroke-width="11" stroke-linejoin="round" d="M14 9.5 53 32 14 54.5z" />
+              <path fill="#fff" d="M15 32Q23.6 27.3 25.1 15.9Q15.5 22.2 15 32zM15 32Q15.5 41.8 25.1 48.1Q23.6 36.7 15 32zM24 32Q31.3 28.3 32.2 18.9Q24.1 23.8 24 32zM24 32Q24.1 40.2 32.2 45.1Q31.3 35.7 24 32zM33 32Q38.8 29.5 39.1 22.2Q32.7 25.7 33 32zM33 32Q32.7 38.3 39.1 41.8Q38.8 34.5 33 32zM41.5 32Q45.6 30.9 45.2 26.1Q40.7 27.8 41.5 32zM41.5 32Q40.7 36.2 45.2 37.9Q45.6 33.1 41.5 32z" />
+              <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 32H51" />
+            </svg>
+          </div>
+          <div class="mask-line">
+            <div id="s1-l1" class="display-xl">RECORD YOUR SCREEN.</div>
+          </div>
+          <div class="mask-line">
+            <div id="s1-l2" class="display-xl accent">SAVED AS YOU GO.</div>
+          </div>
+          <div class="pill-row">
+            <div id="s1-p1" class="pill"><span class="pill-dot"></span>100% IN-BROWSER</div>
+            <div id="s1-p2" class="pill"><span class="pill-dot"></span>ZERO UPLOADS</div>
+            <div id="s1-p3" class="pill"><span class="pill-dot"></span>NO WATERMARK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: CURRENT HERO & START PANEL UI (3.6s - 8.6s) -->
+      <div id="scene2" class="clip scene" data-start="3.6" data-duration="5.0" data-track-index="1">
+        <div id="s2-inner" class="scene-inner" style="perspective: 1600px;">
+          <div id="s2-head" class="eyebrow" style="margin-bottom: 18px;">ONE-CLICK RECORDING STUDIO</div>
+          <div id="s2-browser" class="browser-frame">
+            <!-- Real ScreenFern Header -->
+            <div class="sf-nav">
+              <div class="sf-brand">
+                <svg viewBox="4 2 60 60" width="28" height="28" aria-hidden="true">
+                  <path fill="#1f7a4d" stroke="#1f7a4d" stroke-width="11" stroke-linejoin="round" d="M14 9.5 53 32 14 54.5z" />
+                  <path fill="#fff" d="M15 32Q23.6 27.3 25.1 15.9Q15.5 22.2 15 32zM15 32Q15.5 41.8 25.1 48.1Q23.6 36.7 15 32zM24 32Q31.3 28.3 32.2 18.9Q24.1 23.8 24 32zM24 32Q24.1 40.2 32.2 45.1Q31.3 35.7 24 32zM33 32Q38.8 29.5 39.1 22.2Q32.7 25.7 33 32zM33 32Q32.7 38.3 39.1 41.8Q38.8 34.5 33 32zM41.5 32Q45.6 30.9 45.2 26.1Q40.7 27.8 41.5 32zM41.5 32Q40.7 36.2 45.2 37.9Q45.6 33.1 41.5 32z" />
+                  <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 32H51" />
+                </svg>
+                <span>SCREENFERN</span>
+              </div>
+              <div class="sf-nav-links">
+                <span class="sf-nav-pill active">Screen</span>
+                <span class="sf-nav-pill">Webcam</span>
+                <span class="sf-nav-pill">Trim</span>
+                <span class="sf-nav-pill">Compress</span>
+                <span class="sf-nav-pill">To MP4</span>
+                <span class="sf-nav-pill">To GIF</span>
+              </div>
+            </div>
+
+            <!-- Real Hero Heading -->
+            <div class="hero-top">
+              <div class="hero-badge">
+                <span style="width: 7px; height: 7px; border-radius: 50%; background: #1f7a4d;"></span>
+                <span>100% In-Browser · Zero Uploads · Saved As You Go</span>
+              </div>
+              <div class="hero-title">FREE SCREEN RECORDER. SAVED AS YOU GO.</div>
+            </div>
+
+            <!-- Current Green Stage Panel -->
+            <div class="sf-stage">
+              <div>
+                <div id="s2-cta" class="cta-btn">
+                  <span class="rec-dot"></span>
+                  <span>Start recording</span>
+                  <span id="s2-ripple" class="click-ring"></span>
+                </div>
+                <div class="included-bar">
+                  <span style="opacity: 0.78; letter-spacing: 0.06em;">INCLUDED:</span>
+                  <span class="inc-chip"><span class="inc-check">✓</span>Screen</span>
+                  <span class="inc-chip"><span class="inc-check">✓</span>Mic</span>
+                  <span id="s2-cam-chip" class="inc-chip" style="opacity: 0;"><span class="inc-check">✓</span>Camera</span>
+                </div>
+                <div class="stage-meta">
+                  <span>Next, pick a tab, a window or your whole screen.</span>
+                  <span class="stage-spec">Up to 1080p · 30 fps</span>
+                </div>
+
+                <!-- Lower-left slot: 3-step guide morphs into Face bubble preview when Camera toggles ON -->
+                <div class="left-slot">
+                  <div id="s2-guide" class="step-guide">
+                    <p>Record your screen, voice and camera in one click, then trim and download a clean MP4 — no app install, no account.</p>
+                    <div class="step-row">
+                      <div><span class="step-num">1</span>Pick screen</div>
+                      <div><span class="step-num">2</span>Saves every 1s</div>
+                      <div><span class="step-num">3</span>Trim &amp; MP4</div>
+                    </div>
+                  </div>
+                  <div id="s2-preview" class="cam-preview-box">
+                    <div class="preview-screen">
+                      <div style="display: flex; gap: 5px; margin-bottom: 12px;">
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.28);"></span>
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.28);"></span>
+                        <span style="width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.28);"></span>
+                      </div>
+                      <div style="height: 8px; width: 65%; border-radius: 4px; background: rgba(255,255,255,0.16); margin-bottom: 8px;"></div>
+                      <div style="height: 8px; width: 42%; border-radius: 4px; background: rgba(255,255,255,0.1); margin-bottom: 14px;"></div>
+                      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+                        <div style="height: 48px; border-radius: 7px; background: rgba(255,255,255,0.06);"></div>
+                        <div style="height: 48px; border-radius: 7px; background: rgba(255,255,255,0.06);"></div>
+                        <div style="height: 48px; border-radius: 7px; background: rgba(255,255,255,0.06);"></div>
+                      </div>
+                      <span style="position: absolute; left: 10px; bottom: 8px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.45); padding: 2px 7px; border-radius: 4px;">Your screen</span>
+                      <div class="preview-avatar">
+                        <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+                          <circle cx="12" cy="8.5" r="3.6" />
+                          <path d="M5 20.5c1-4 3.7-6 7-6s6 2 7 6z" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div style="flex: 1;">
+                      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #b7f5cf;">FACE BUBBLE PREVIEW · CIRCLE</span>
+                        <span style="padding: 3px 9px; border-radius: 6px; background: rgba(255,255,255,0.16); font-size: 11px; font-weight: 700;">Hide</span>
+                      </div>
+                      <div style="font-size: 14px; font-weight: 800; color: #ffffff;">Your screen</div>
+                      <p style="margin-top: 4px; font-size: 12px; line-height: 1.45; color: rgba(255,255,255,0.82);">
+                        Pick a shape on the right to preview how your camera bubble sits over your screen. Drag, resize, or hide it after recording.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Current Recording Settings + Face Bubble Shape Picker -->
+              <div class="settings-card">
+                <div class="settings-head">
+                  <span>Recording settings</span>
+                  <span style="padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.16); font-size: 11px;">Tap to toggle</span>
+                </div>
+                <div class="toggle-item is-on">
+                  <div class="toggle-left">
+                    <div class="toggle-icon">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 4h6v10H9zM5 11a7 7 0 0014 0M12 18v3" /></svg>
+                    </div>
+                    <div>
+                      <div class="toggle-title">Microphone</div>
+                      <div class="toggle-sub">Your voice</div>
+                    </div>
+                  </div>
+                  <div class="toggle-right">
+                    <span class="toggle-state" style="color: #1f7a4d;">ON</span>
+                    <div class="switch-pill on"><div class="switch-knob" style="margin-left: auto;"></div></div>
+                  </div>
+                </div>
+                <div class="toggle-item">
+                  <div class="toggle-left">
+                    <div class="toggle-icon">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 010 8" /></svg>
+                    </div>
+                    <div>
+                      <div class="toggle-title">Computer sound</div>
+                      <div class="toggle-sub">Tab videos &amp; calls</div>
+                    </div>
+                  </div>
+                  <div class="toggle-right">
+                    <span class="toggle-state" style="opacity: 0.72;">OFF</span>
+                    <div class="switch-pill"><div class="switch-knob"></div></div>
+                  </div>
+                </div>
+                <div id="s2-cam-row" class="toggle-item">
+                  <div class="toggle-left">
+                    <div id="s2-cam-icon" class="toggle-icon">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h12v12H3zM15 11l6-4v10l-6-4z" /></svg>
+                    </div>
+                    <div>
+                      <div class="toggle-title">Camera</div>
+                      <div class="toggle-sub">Your face bubble</div>
+                    </div>
+                  </div>
+                  <div class="toggle-right">
+                    <span style="position: relative; display: inline-grid; place-items: center; width: 24px;">
+                      <span id="s2-cam-off" class="toggle-state" style="opacity: 0.72;">OFF</span>
+                      <span id="s2-cam-on" class="toggle-state" style="position: absolute; color: #1f7a4d; opacity: 0;">ON</span>
+                    </span>
+                    <div id="s2-cam-pill" class="switch-pill"><div id="s2-cam-knob" class="switch-knob"></div></div>
+                  </div>
+                </div>
+
+                <!-- Face Bubble Shape Picker directly beneath Camera -->
+                <div id="s2-shapes" class="s2-shapes-wrap">
+                  <div style="font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.86);">Face bubble shape</div>
+                  <div class="s2-shapes-grid">
+                    <div class="s2-shape-btn active">
+                      <span class="check-badge"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                      <span style="width: 22px; height: 22px; border-radius: 50%; background: #dcfce7; border: 1.5px solid #1f7a4d;"></span>
+                      <span>Circle</span>
+                    </div>
+                    <div class="s2-shape-btn">
+                      <span style="width: 22px; height: 22px; border-radius: 6px; background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5);"></span>
+                      <span>Rounded</span>
+                    </div>
+                    <div class="s2-shape-btn">
+                      <span style="width: 22px; height: 22px; border-radius: 2px; background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5);"></span>
+                      <span>Square</span>
+                    </div>
+                    <div class="s2-shape-btn">
+                      <span style="width: 30px; height: 19px; border-radius: 3px; background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5);"></span>
+                      <span>Wide</span>
+                    </div>
+                    <div class="s2-shape-btn">
+                      <span style="width: 17px; height: 24px; border-radius: 3px; background: rgba(255,255,255,0.22); border: 1.5px solid rgba(255,255,255,0.5);"></span>
+                      <span>Tall</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector Pointer Cursor -->
+          <svg id="s2-cursor" class="cursor" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M6 3L26 15L16.5 17.5L13 27L6 3Z" fill="#ffffff" stroke="#0e0e0e" stroke-width="2.2" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- SCENE 3: CRASH-SAFE LIVE RECORDING HUD (8.4s - 13.0s) -->
+      <div id="scene3" class="clip scene" data-start="8.4" data-duration="4.6" data-track-index="2">
+        <div id="s3-inner" class="scene-inner">
+          <div class="eyebrow" style="margin-bottom: 20px;">CRASH-SAFE PRIVATE STORAGE</div>
+          <div class="mask-line">
+            <div id="s3-h1" class="display-lg">SAVES EVERY SECOND.</div>
+          </div>
+          <div class="mask-line">
+            <div id="s3-h2" class="display-lg accent">EVEN IF YOUR BROWSER CLOSES.</div>
+          </div>
+          <div id="s3-hud" class="hud-card">
+            <div class="hud-top">
+              <div class="rec-badge">
+                <span id="s3-dot" style="width: 18px; height: 18px; border-radius: 50%; background: #ef4444; display: inline-block;"></span>
+                <span>RECORDING</span>
+              </div>
+              <div class="saved-badge">Saved to this device</div>
+            </div>
+            <div class="hud-mid">
+              <div id="s3-timer" class="hud-timer">12:47</div>
+              <div class="waveform">
+                <div class="wave-bar" id="wb1"></div>
+                <div class="wave-bar" id="wb2"></div>
+                <div class="wave-bar" id="wb3"></div>
+                <div class="wave-bar" id="wb4"></div>
+                <div class="wave-bar" id="wb5"></div>
+                <div class="wave-bar" id="wb6"></div>
+                <div class="wave-bar" id="wb7"></div>
+                <div class="wave-bar" id="wb8"></div>
+                <div class="wave-bar" id="wb9"></div>
+                <div class="wave-bar" id="wb10"></div>
+                <div class="wave-bar" id="wb11"></div>
+                <div class="wave-bar" id="wb12"></div>
+              </div>
+            </div>
+            <div class="seg-bar">
+              <div class="seg" id="seg1"></div><div class="seg" id="seg2"></div><div class="seg" id="seg3"></div><div class="seg" id="seg4"></div>
+              <div class="seg" id="seg5"></div><div class="seg" id="seg6"></div><div class="seg" id="seg7"></div><div class="seg" id="seg8"></div>
+              <div class="seg" id="seg9"></div><div class="seg" id="seg10"></div><div class="seg" id="seg11"></div><div class="seg" id="seg12"></div>
+              <div class="seg" id="seg13"></div><div class="seg" id="seg14"></div><div class="seg" id="seg15"></div><div class="seg" id="seg16"></div>
+              <div class="seg" id="seg17"></div><div class="seg" id="seg18"></div><div class="seg" id="seg19"></div><div class="seg" id="seg20"></div>
+              <div class="seg" id="seg21"></div><div class="seg" id="seg22"></div><div class="seg" id="seg23"></div><div class="seg" id="seg24"></div>
+            </div>
+            <div class="hud-foot">
+              <span>Written locally in 1-second chunks (OPFS)</span>
+              <span style="color: #86efac;">Tested up to 2 hours</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: CURRENT POST-RECORDING OUTPUT SCREEN (13.0s - 18.2s) -->
+      <div id="scene4" class="clip scene" data-start="13.0" data-duration="5.2" data-track-index="3">
+        <div id="s4-inner" class="scene-inner">
+          <div class="eyebrow" style="margin-bottom: 14px;">POST-RECORDING STUDIO</div>
+          <div class="mask-line" style="margin-bottom: 18px;">
+            <div id="s4-h1" class="display-lg">MOVE YOUR FACE AFTERWARDS. <span class="accent">EXPORT MP4.</span></div>
+          </div>
+
+          <div id="s4-editor" class="browser-frame">
+            <!-- Real ScreenFern Header -->
+            <div class="sf-nav">
+              <div class="sf-brand">
+                <svg viewBox="4 2 60 60" width="26" height="26" aria-hidden="true">
+                  <path fill="#1f7a4d" stroke="#1f7a4d" stroke-width="11" stroke-linejoin="round" d="M14 9.5 53 32 14 54.5z" />
+                  <path fill="#fff" d="M15 32Q23.6 27.3 25.1 15.9Q15.5 22.2 15 32zM15 32Q15.5 41.8 25.1 48.1Q23.6 36.7 15 32zM24 32Q31.3 28.3 32.2 18.9Q24.1 23.8 24 32zM24 32Q24.1 40.2 32.2 45.1Q31.3 35.7 24 32zM33 32Q38.8 29.5 39.1 22.2Q32.7 25.7 33 32zM33 32Q32.7 38.3 39.1 41.8Q38.8 34.5 33 32zM41.5 32Q45.6 30.9 45.2 26.1Q40.7 27.8 41.5 32zM41.5 32Q40.7 36.2 45.2 37.9Q45.6 33.1 41.5 32z" />
+                  <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 32H51" />
+                </svg>
+                <span>SCREENFERN</span>
+              </div>
+              <div class="sf-nav-links">
+                <span class="sf-nav-pill active">Screen</span>
+                <span class="sf-nav-pill">Webcam</span>
+                <span class="sf-nav-pill">Trim</span>
+                <span class="sf-nav-pill">Compress</span>
+                <span class="sf-nav-pill">To MP4</span>
+                <span class="sf-nav-pill">To GIF</span>
+              </div>
+            </div>
+
+            <div class="output-body">
+              <!-- Green Recording Saved Banner -->
+              <div class="saved-banner">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="font-size: 20px; font-weight: 800;">✓</span>
+                  <div>
+                    <div style="font-size: 16px; font-weight: 800;">Recording saved · 00:48</div>
+                    <div style="font-size: 12px; opacity: 0.9;">It's in your list of recordings. Download the MP4 to keep it as a file.</div>
+                  </div>
+                </div>
+                <span style="padding: 8px 16px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.65); font-size: 13px; font-weight: 700;">Record again</span>
+              </div>
+
+              <div class="editor-shell">
+                <!-- Left: Video Preview & Trimmer -->
+                <div class="video-canvas">
+                  <div class="mock-ui-card">
+                    <div class="mock-row" style="width: 48%;"></div>
+                    <div class="mock-row" style="width: 32%; opacity: 0.6;"></div>
+                    <div class="mock-cards">
+                      <div class="mock-mini"></div>
+                      <div class="mock-mini"></div>
+                      <div class="mock-mini"></div>
+                    </div>
+                  </div>
+                  <!-- Animated Morphing Camera Bubble -->
+                  <div id="s4-bubble" class="cam-bubble">
+                    <svg viewBox="0 0 32 32" width="102" height="102" fill="currentColor" aria-hidden="true">
+                      <circle cx="16" cy="11.5" r="5.2" />
+                      <path d="M6.5 29c1.2-5.6 5.1-8.5 9.5-8.5s8.3 2.9 9.5 8.5z" />
+                    </svg>
+                  </div>
+                  <!-- Trim Timeline + Controls -->
+                  <div>
+                    <div class="trim-track">
+                      <div id="s4-trim" class="trim-keep"></div>
+                    </div>
+                    <div class="player-controls">
+                      <span>▶</span>
+                      <span style="opacity: 0.85; font-variant-numeric: tabular-nums;">00:12 / 00:48</span>
+                      <span class="ctrl-btn">Cut before</span>
+                      <span class="ctrl-btn">Cut after</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Right: Green Download MP4 + White Live Camera Editor Card -->
+                <div class="side-panel">
+                  <div class="dl-card">
+                    <div id="s4-dl-btn" class="dl-btn">Download MP4</div>
+                  </div>
+
+                  <div class="cam-card-light">
+                    <div class="cam-card-head">
+                      <div>
+                        <div class="cam-eyebrow">Live camera editor</div>
+                        <div style="font-size: 19px; font-weight: 800; color: #0e0e0e;">Your camera</div>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700;">
+                        <span style="width: 18px; height: 18px; border-radius: 4px; background: #1f7a4d; color: #ffffff; display: grid; place-items: center; font-size: 12px;">✓</span>
+                        <span>Show camera</span>
+                      </div>
+                    </div>
+
+                    <div class="cam-sec-label">Camera shape</div>
+                    <div class="cam-shapes-5">
+                      <div id="s4-sh1" class="shape-tile active">
+                        <span id="s4-chk1" class="check-badge"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <span style="width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.9); border: 1.5px solid #145334;"></span>
+                        <span>Circle</span>
+                      </div>
+                      <div id="s4-sh2" class="shape-tile">
+                        <span id="s4-chk2" class="check-badge" style="opacity: 0;"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <span style="width: 22px; height: 22px; border-radius: 6px; background: #e5e5df; border: 1.5px solid #8a8a80;"></span>
+                        <span>Rounded</span>
+                      </div>
+                      <div class="shape-tile">
+                        <span style="width: 22px; height: 22px; border-radius: 2px; background: #e5e5df; border: 1.5px solid #8a8a80;"></span>
+                        <span>Square</span>
+                      </div>
+                      <div id="s4-sh3" class="shape-tile">
+                        <span id="s4-chk3" class="check-badge" style="opacity: 0;"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <span style="width: 30px; height: 19px; border-radius: 3px; background: #e5e5df; border: 1.5px solid #8a8a80;"></span>
+                        <span>Wide</span>
+                      </div>
+                      <div class="shape-tile">
+                        <span style="width: 17px; height: 24px; border-radius: 3px; background: #e5e5df; border: 1.5px solid #8a8a80;"></span>
+                        <span>Tall</span>
+                      </div>
+                    </div>
+
+                    <div class="cam-sec-label">Position</div>
+                    <div class="row-4">
+                      <div id="s4-pos1" class="mini-tile">
+                        <span id="s4-pchk1" class="check-badge" style="opacity: 0;"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="21" height="13" rx="2" /><rect x="3.5" y="3.5" width="6" height="4.5" rx="1" fill="currentColor" /></svg>
+                      </div>
+                      <div class="mini-tile">
+                        <svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="21" height="13" rx="2" /><rect x="14.5" y="3.5" width="6" height="4.5" rx="1" fill="currentColor" /></svg>
+                      </div>
+                      <div class="mini-tile">
+                        <svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="21" height="13" rx="2" /><rect x="3.5" y="8" width="6" height="4.5" rx="1" fill="currentColor" /></svg>
+                      </div>
+                      <div id="s4-pos4" class="mini-tile active">
+                        <span id="s4-pchk4" class="check-badge"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <svg viewBox="0 0 24 16" width="24" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1.5" y="1.5" width="21" height="13" rx="2" /><rect x="14.5" y="8" width="6" height="4.5" rx="1" fill="currentColor" /></svg>
+                      </div>
+                    </div>
+
+                    <div class="cam-sec-label">Border</div>
+                    <div class="row-4">
+                      <div class="mini-tile">
+                        <span style="width: 20px; height: 20px; border-radius: 50%; border: 2px solid #555; position: relative;"></span>
+                      </div>
+                      <div class="mini-tile active">
+                        <span class="check-badge"><svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2.2 6.2 4.8 8.8 9.8 3.4" /></svg></span>
+                        <span style="width: 20px; height: 20px; border-radius: 50%; background: #ffffff; border: 2px solid #ffffff;"></span>
+                      </div>
+                      <div class="mini-tile">
+                        <span style="width: 20px; height: 20px; border-radius: 50%; background: #0e0e0e;"></span>
+                      </div>
+                      <div class="mini-tile">
+                        <span style="width: 20px; height: 20px; border-radius: 50%; background: #1f7a4d;"></span>
+                      </div>
+                    </div>
+
+                    <div class="size-row">
+                      <span style="color: #6b6b63; font-size: 11px; text-transform: uppercase;">Size</span>
+                      <div class="size-track">
+                        <div class="size-fill"></div>
+                        <div class="size-thumb"></div>
+                      </div>
+                      <span>31%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: ALL-IN-ONE LOCAL VIDEO SUITE (18.0s - 21.4s) -->
+      <div id="scene5" class="clip scene" data-start="18.0" data-duration="3.4" data-track-index="4">
+        <div id="s5-inner" class="scene-inner">
+          <div class="eyebrow" style="margin-bottom: 20px;">COMPLETE BROWSER VIDEO SUITE</div>
+          <div class="mask-line">
+            <div id="s5-h1" class="display-lg">SIX TOOLS. ONE BROWSER. <span class="accent">ZERO UPLOADS.</span></div>
+          </div>
+          <div class="suite-grid">
+            <div id="s5-c1" class="tool-card">
+              <div class="tool-badge">CUT</div>
+              <div class="tool-name">Video Trimmer</div>
+              <div class="tool-desc">Cut start &amp; end cleanly into an MP4 in moments.</div>
+            </div>
+            <div id="s5-c2" class="tool-card">
+              <div class="tool-badge">MB</div>
+              <div class="tool-name">Compressor</div>
+              <div class="tool-desc">Shrink to an exact MB target for email or chat.</div>
+            </div>
+            <div id="s5-c3" class="tool-card">
+              <div class="tool-badge">MP4</div>
+              <div class="tool-name">WebM to MP4</div>
+              <div class="tool-desc">Batch convert WebM clips for iPhone &amp; apps.</div>
+            </div>
+            <div id="s5-c4" class="tool-card">
+              <div class="tool-badge">GIF</div>
+              <div class="tool-name">Video to GIF</div>
+              <div class="tool-desc">Turn up to 30 seconds into crisp looping GIFs.</div>
+            </div>
+            <div id="s5-c5" class="tool-card">
+              <div class="tool-badge">CAM</div>
+              <div class="tool-name">Webcam</div>
+              <div class="tool-desc">Check light &amp; mic level live before recording.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 6: AGENCY FINALE LOCKUP (21.2s - 25.0s) -->
+      <div id="scene6" class="clip scene" data-start="21.2" data-duration="3.8" data-track-index="5">
+        <div id="s6-inner" class="scene-inner">
+          <div id="s6-logo" class="end-logo">
+            <svg viewBox="4 2 60 60" width="90" height="90" aria-hidden="true">
+              <path fill="#1f7a4d" stroke="#1f7a4d" stroke-width="11" stroke-linejoin="round" d="M14 9.5 53 32 14 54.5z" />
+              <path fill="#fff" d="M15 32Q23.6 27.3 25.1 15.9Q15.5 22.2 15 32zM15 32Q15.5 41.8 25.1 48.1Q23.6 36.7 15 32zM24 32Q31.3 28.3 32.2 18.9Q24.1 23.8 24 32zM24 32Q24.1 40.2 32.2 45.1Q31.3 35.7 24 32zM33 32Q38.8 29.5 39.1 22.2Q32.7 25.7 33 32zM33 32Q32.7 38.3 39.1 41.8Q38.8 34.5 33 32zM41.5 32Q45.6 30.9 45.2 26.1Q40.7 27.8 41.5 32zM41.5 32Q40.7 36.2 45.2 37.9Q45.6 33.1 41.5 32z" />
+              <path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M12 32H51" />
+            </svg>
+          </div>
+          <div class="mask-line" style="margin-top: 32px;">
+            <div id="s6-title" class="display-xl">SCREENFERN</div>
+          </div>
+          <div id="s6-sub" style="margin-top: 18px; font-size: 32px; font-weight: 700; color: var(--muted); letter-spacing: 0.04em;">
+            FREE · NO SIGN-UP · NO WATERMARK
+          </div>
+          <div id="s6-cta" class="end-cta">
+            <span class="rec-dot" style="width: 20px; height: 20px; box-shadow: none;"></span>
+            <span>Start recording in your browser</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.fonts.ready.then(() => {
+        const tl = gsap.timeline({ paused: true });
+
+        // Ambient studio glow drift across full 25s
+        tl.fromTo("#orb1", { x: -80, y: 0, scale: 0.95 }, { x: 100, y: 60, scale: 1.12, duration: 25, ease: "sine.inOut" }, 0);
+        tl.fromTo("#orb2", { x: 60, y: 40, scale: 1.0 }, { x: -90, y: -40, scale: 1.15, duration: 25, ease: "sine.inOut" }, 0);
+
+        // --- SCENE 1 (0.0s - 3.8s) ---
+        tl.fromTo("#s1-mark", { scale: 0.85, opacity: 0.9, rotation: -6 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.65, ease: "back.out(1.6)" }, 0);
+        tl.fromTo("#s1-l1", { yPercent: 25, opacity: 0.85 }, { yPercent: 0, opacity: 1, duration: 0.6, ease: "power4.out" }, 0);
+        tl.fromTo("#s1-l2", { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "power4.out" }, 0.35);
+        tl.fromTo(["#s1-p1", "#s1-p2", "#s1-p3"], { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.12, ease: "power3.out" }, 0.8);
+        tl.to("#s1-inner", { opacity: 0, scale: 0.94, y: -24, duration: 0.45, ease: "power2.in" }, 3.3);
+
+        // --- SCENE 2 (3.6s - 8.6s) ---
+        tl.fromTo("#s2-head", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.7);
+        tl.fromTo(
+          "#s2-browser",
+          { opacity: 0, y: 80, rotateX: 12, scale: 0.92 },
+          { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.85, ease: "power4.out" },
+          3.75,
+        );
+        // Cursor enters -> moves to Camera switch -> clicks
+        tl.fromTo("#s2-cursor", { x: 1540, y: 780, opacity: 0 }, { x: 1340, y: 612, opacity: 1, duration: 0.85, ease: "power3.inOut" }, 4.5);
+        tl.to("#s2-cursor", { scale: 0.82, duration: 0.12, ease: "power2.in" }, 5.4);
+        tl.to("#s2-cursor", { scale: 1, duration: 0.16, ease: "back.out(2)" }, 5.52);
+        // Flip Camera toggle ON + reveal Face Bubble Shape picker + swap left guide to Face Bubble Preview
+        tl.to("#s2-cam-row", { backgroundColor: "#ffffff", borderColor: "#ffffff", color: "#0e0e0e", duration: 0.25 }, 5.46);
+        tl.to("#s2-cam-icon", { backgroundColor: "rgba(31,122,77,0.12)", color: "#1f7a4d", duration: 0.25 }, 5.46);
+        tl.to("#s2-cam-off", { opacity: 0, duration: 0.12 }, 5.46);
+        tl.to("#s2-cam-on", { opacity: 1, duration: 0.15 }, 5.52);
+        tl.to("#s2-cam-pill", { backgroundColor: "#1f7a4d", borderColor: "#1f7a4d", duration: 0.25 }, 5.46);
+        tl.to("#s2-cam-knob", { x: 22, duration: 0.25, ease: "power2.out" }, 5.46);
+        tl.fromTo("#s2-cam-chip", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(1.8)" }, 5.54);
+        tl.fromTo("#s2-shapes", { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 5.55);
+        tl.to("#s2-guide", { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" }, 5.5);
+        tl.fromTo("#s2-preview", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 5.6);
+        // Cursor glides to Start recording -> clicks with ripple
+        tl.to("#s2-cursor", { x: 640, y: 470, duration: 0.9, ease: "power3.inOut" }, 6.2);
+        tl.to("#s2-cta", { y: 6, scale: 0.985, duration: 0.14, ease: "power2.in" }, 7.15);
+        tl.to("#s2-cta", { y: 0, scale: 1, duration: 0.2, ease: "back.out(2)" }, 7.29);
+        tl.fromTo("#s2-ripple", { opacity: 0.95, scale: 0.5 }, { opacity: 0, scale: 2.2, duration: 0.6, ease: "power2.out", immediateRender: false }, 7.17);
+        tl.to("#s2-inner", { opacity: 0, scale: 1.04, duration: 0.45, ease: "power2.in" }, 8.1);
+
+        // --- SCENE 3 (8.4s - 13.0s) ---
+        tl.fromTo("#s3-h1", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "power4.out" }, 8.55);
+        tl.fromTo("#s3-h2", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "power4.out" }, 8.7);
+        tl.fromTo("#s3-hud", { opacity: 0, y: 60, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "power4.out" }, 8.85);
+        tl.to("#s3-dot", { opacity: 0.3, duration: 0.5, repeat: 6, yoyo: true, ease: "sine.inOut" }, 9.0);
+        for (let i = 1; i <= 24; i++) {
+          tl.to(`#seg${i}`, { backgroundColor: i <= 20 ? "#1f7a4d" : "#34d399", duration: 0.14 }, 9.15 + i * 0.11);
+        }
+        const heights = [0.35, 0.72, 0.95, 0.55, 0.88, 0.42, 0.98, 0.64, 0.82, 0.48, 0.76, 0.38];
+        heights.forEach((h, idx) => {
+          tl.fromTo(
+            `#wb${idx + 1}`,
+            { scaleY: 0.22 },
+            { scaleY: h, duration: 0.45, repeat: 6, yoyo: true, ease: "sine.inOut" },
+            9.0 + idx * 0.06,
+          );
+        });
+        tl.to("#s3-inner", { opacity: 0, y: -36, duration: 0.45, ease: "power2.in" }, 12.5);
+
+        // --- SCENE 4 (13.0s - 18.2s) ---
+        tl.fromTo("#s4-h1", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "power4.out" }, 13.05);
+        tl.fromTo("#s4-editor", { opacity: 0, y: 55, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.75, ease: "power4.out" }, 13.15);
+
+        // Morph camera bubble: Circle (bottom-right) -> Rounded (top-left) -> Wide (bottom-right)
+        tl.to("#s4-bubble", { x: -640, y: -190, borderRadius: 24, duration: 0.95, ease: "power3.inOut" }, 14.1);
+        tl.to("#s4-sh1", { backgroundColor: "#fafaf8", borderColor: "#e2e0d9", color: "#0e0e0e", duration: 0.2 }, 14.15);
+        tl.to("#s4-chk1", { opacity: 0, duration: 0.18 }, 14.15);
+        tl.to("#s4-sh2", { backgroundColor: "#1f7a4d", borderColor: "#1f7a4d", color: "#ffffff", duration: 0.2 }, 14.15);
+        tl.to("#s4-chk2", { opacity: 1, duration: 0.18 }, 14.15);
+        tl.to("#s4-pos4", { backgroundColor: "#fafaf8", borderColor: "#e2e0d9", color: "#0e0e0e", duration: 0.2 }, 14.15);
+        tl.to("#s4-pchk4", { opacity: 0, duration: 0.18 }, 14.15);
+        tl.to("#s4-pos1", { backgroundColor: "#1f7a4d", borderColor: "#1f7a4d", color: "#ffffff", duration: 0.2 }, 14.15);
+        tl.to("#s4-pchk1", { opacity: 1, duration: 0.18 }, 14.15);
+
+        tl.to("#s4-bubble", { x: -24, y: -6, scaleX: 1.45, scaleY: 0.88, borderRadius: 18, duration: 0.95, ease: "power3.inOut" }, 15.4);
+        tl.to("#s4-sh2", { backgroundColor: "#fafaf8", borderColor: "#e2e0d9", color: "#0e0e0e", duration: 0.2 }, 15.45);
+        tl.to("#s4-chk2", { opacity: 0, duration: 0.18 }, 15.45);
+        tl.to("#s4-sh3", { backgroundColor: "#1f7a4d", borderColor: "#1f7a4d", color: "#ffffff", duration: 0.2 }, 15.45);
+        tl.to("#s4-chk3", { opacity: 1, duration: 0.18 }, 15.45);
+        tl.to("#s4-pos1", { backgroundColor: "#fafaf8", borderColor: "#e2e0d9", color: "#0e0e0e", duration: 0.2 }, 15.45);
+        tl.to("#s4-pchk1", { opacity: 0, duration: 0.18 }, 15.45);
+        tl.to("#s4-pos4", { backgroundColor: "#1f7a4d", borderColor: "#1f7a4d", color: "#ffffff", duration: 0.2 }, 15.45);
+        tl.to("#s4-pchk4", { opacity: 1, duration: 0.18 }, 15.45);
+
+        // Scrub trim bar inward + highlight Download MP4
+        tl.fromTo("#s4-trim", { scaleX: 1 }, { scaleX: 0.68, duration: 1.3, ease: "power3.inOut" }, 15.8);
+        tl.to("#s4-dl-btn", { scale: 1.04, duration: 0.25, yoyo: true, repeat: 1, ease: "power2.out" }, 17.0);
+        tl.to("#s4-inner", { opacity: 0, scale: 0.95, duration: 0.45, ease: "power2.in" }, 17.7);
+
+        // --- SCENE 5 (18.0s - 21.4s) ---
+        tl.fromTo("#s5-h1", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "power4.out" }, 18.15);
+        tl.fromTo(
+          ["#s5-c1", "#s5-c2", "#s5-c3", "#s5-c4", "#s5-c5"],
+          { opacity: 0, y: 64, scale: 0.92 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1, ease: "power3.out" },
+          18.4,
+        );
+        tl.to("#s5-inner", { opacity: 0, y: -28, duration: 0.4, ease: "power2.in" }, 20.95);
+
+        // --- SCENE 6 (21.2s - 25.0s) ---
+        tl.fromTo("#s6-logo", { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.65, ease: "back.out(1.7)" }, 21.3);
+        tl.fromTo("#s6-title", { yPercent: 115 }, { yPercent: 0, duration: 0.65, ease: "power4.out" }, 21.5);
+        tl.fromTo("#s6-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 21.85);
+        tl.fromTo("#s6-cta", { opacity: 0, y: 24, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.5)" }, 22.15);
+
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      });
+    </script>
+  </body>
+</html>

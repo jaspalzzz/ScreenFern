@@ -33,7 +33,7 @@ export function DownloadBox({ file, wish, fileName, noun, button, notYet, notYet
     act();
   };
   return (
-    <section ref={box} tabIndex={-1} aria-label="Download" className="outline-none on-fern flex flex-col gap-3 bg-fern px-6 py-5 text-white">
+    <section ref={box} tabIndex={-1} aria-label="Download" className="outline-none on-fern stage-panel flex flex-col gap-3 px-5 py-5 text-white">
       {made.state === "working" ? (
         <ExportProgress noun={noun} fraction={made.fraction} onCancel={press(cancel)} />
       ) : made.state === "ready" ? (

@@ -81,10 +81,10 @@ test("the demo video is fetched only when someone asks to watch it", async ({ pa
   const asked: string[] = [];
   page.on("request", (request) => request.url().endsWith(".mp4") && asked.push(request.url()));
   await page.goto("/");
-  await page.getByRole("button", { name: /^Play 37/ }).scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: /^Play 25/ }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);
-  await page.getByRole("button", { name: /^Play 37/ }).click();
+  await page.getByRole("button", { name: /^Play 25/ }).click();
   const video = page.getByLabel("ScreenFern from start to finish");
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
   await expect(video).toBeFocused();

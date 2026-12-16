@@ -9,7 +9,7 @@ import { useSavedRecordings } from "./useSavedRecordings";
 const SHOWN_AT_START = 3;
 
 /** Recordings still kept in this browser, shown on the start screen. */
-export function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingManifest, options?: { downloadNow?: boolean }) => void; onDeleted: () => void }) {
+export function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingManifest, options?: { downloadNow?: boolean; manageAll?: boolean }) => void; onDeleted: () => void }) {
   const { saved, failed, rename, remove } = useSavedRecordings();
   const heading = useRef<HTMLHeadingElement>(null);
   if (failed) return <div className="mt-6"><Notice>ScreenFern couldn&apos;t check for saved recordings. Reload the page to try again.</Notice></div>;
@@ -22,7 +22,7 @@ export function SavedHere({ onOpen, onDeleted }: { onOpen: (manifest: RecordingM
           Your recordings ({saved.length})
         </h2>
         {saved.length > SHOWN_AT_START && newest && (
-          <button type="button" className="button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={() => onOpen(newest)}>
+          <button type="button" className="button-line min-h-11 px-4 py-1.5 text-[15px]" onClick={() => onOpen(newest, { manageAll: true })}>
             See all
           </button>
         )}

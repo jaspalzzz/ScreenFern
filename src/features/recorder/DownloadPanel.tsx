@@ -100,7 +100,7 @@ export function DownloadPanel({ manifest, name, startNow, look, trim, onBusy }: 
   };
 
   return (
-    <section ref={box} tabIndex={-1} aria-label="Download" className="outline-none on-fern flex flex-col gap-3 bg-fern px-6 py-5 text-white">
+    <section ref={box} tabIndex={-1} aria-label="Download" className="outline-none on-fern stage-panel flex flex-col gap-3 px-5 py-5 text-white">
       {mp4.state === "waiting" && (
         <button type="button" className="button-solid bg-white text-ink" onClick={ask}>
           {isTrimmed(trim) ? "Download trimmed MP4" : "Download MP4"}

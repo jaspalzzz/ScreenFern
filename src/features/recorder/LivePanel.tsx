@@ -38,8 +38,8 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
   const microphone = status("microphone") === "On" && micSilent ? "On, but nothing heard yet" : status("microphone");
 
   return (
-    <div className="grid gap-6 lg:grid-cols-12">
-      <VideoFrame size={size} className="order-2 aspect-video border-2 border-ink bg-surface lg:order-1 lg:col-span-8">
+    <div className="grid items-start gap-6 lg:grid-cols-12">
+      <VideoFrame size={size} className="order-2 aspect-video overflow-hidden rounded-2xl border border-rule bg-ink shadow-md lg:order-1 lg:col-span-8">
         <StreamVideo stream={session.picture} label="Preview of what is being recorded" className="size-full object-contain" onSize={setSize} />
         {session.camera && look.visible && (
           <CameraOnVideo look={look} onLookChange={onLookChange} size={size}>
@@ -48,8 +48,8 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
         )}
       </VideoFrame>
 
-      <div className="order-1 border-ink lg:order-2 lg:col-span-4 lg:border-t-2">
-        <div className="on-fern bg-fern px-6 py-5 text-white">
+      <div className="order-1 lg:order-2 lg:col-span-4">
+        <div className="on-fern stage-panel px-5 py-5 text-white">
           <RecordingControls
             seconds={seconds}
             time={time}
@@ -64,7 +64,7 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
               {floating ? "Close the small window" : "Keep these controls on top"}
             </button>
           )}
-          {open && wholeScreen && <p className="text-[13px]">On top, they may show in your recording, because you&apos;re sharing your whole screen.</p>}
+          {open && wholeScreen && <p className="text-[13px] text-white/85">On top, they may show in your recording, because you&apos;re sharing your whole screen.</p>}
         </div>
         {floating && (
           <FloatingControls
@@ -79,16 +79,16 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
           />
         )}
         {sourceLost && (
-          <p role="alert" className="border-b-2 border-ink bg-surface px-4 py-3 text-[15px] leading-normal font-semibold">
+          <p role="alert" className="mt-4 rounded-xl border border-rule border-l-4 border-l-record bg-white px-4 py-3 text-[15px] leading-normal font-semibold">
             {lost.map((source) => LOST_TEXT[source]).join(" ")} The screen is still recording.
           </p>
         )}
-        <dl className="text-[15px]">
-          <Row name="Microphone">{microphone}</Row>
+        <dl className="ui-card mt-4 divide-y divide-rule px-4 text-[14.5px]">
+          <Row name="Microphone" warn={micSilent && status("microphone") === "On"}>{microphone}</Row>
           <Row name="Computer sound">{status("computerSound")}</Row>
           <Row name="Camera">{status("camera")}</Row>
         </dl>
-        <p className="mt-3.5 text-sm leading-normal text-muted">
+        <p className="mt-3.5 text-xs leading-relaxed text-muted">
           You can switch to another tab or window. If your browser closes, reopen ScreenFern in the same browser: you can
           usually get back what was saved. This doesn&apos;t work in private windows.
         </p>
@@ -97,11 +97,11 @@ export function LivePanel({ session, paused, savedBytes, lost, look, onLookChang
   );
 }
 
-function Row({ name, children }: { name: string; children: ReactNode }) {
+function Row({ name, warn, children }: { name: string; warn?: boolean; children: ReactNode }) {
   return (
-    <div className="flex justify-between gap-3 border-b border-rule py-3">
+    <div className="flex items-center justify-between gap-3 py-3">
       <dt className="text-muted">{name}</dt>
-      <dd className="text-right font-semibold">{children}</dd>
+      <dd className={`text-right font-semibold ${warn ? "text-record" : "text-ink"}`}>{children}</dd>
     </div>
   );
 }

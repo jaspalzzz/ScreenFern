@@ -30,7 +30,7 @@ export type RecorderPhase =
   | { name: "live"; session: RecordingSession; paused: boolean }
   | { name: "finishing"; session: RecordingSession }
   /** `isNew` right after recording, until another recording is opened. */
-  | { name: "review"; manifest: RecordingManifest; isNew: boolean; problem: Problem | null; downloadNow: boolean };
+  | { name: "review"; manifest: RecordingManifest; isNew: boolean; problem: Problem | null; downloadNow: boolean; manageAll?: boolean };
 
 /** The names of the phases before anything is recorded. */
 export const BEFORE_RECORDING: readonly string[] = ["idle", "choosing", "no-sound", "countdown", "starting"];
@@ -131,9 +131,9 @@ export function useRecorder() {
 
   useWakeLock(phase.name === "live" && !phase.paused);
 
-  const review = useCallback((manifest: RecordingManifest, { downloadNow = false } = {}) => {
+  const review = useCallback((manifest: RecordingManifest, { downloadNow = false, manageAll = false } = {}) => {
     setLost([]);
-    setPhase({ name: "review", manifest, isNew: false, problem: null, downloadNow });
+    setPhase({ name: "review", manifest, isNew: false, problem: null, downloadNow, manageAll });
   }, []);
   const reset = useCallback(() => setPhase({ name: "idle", problem: null }), []);
 
