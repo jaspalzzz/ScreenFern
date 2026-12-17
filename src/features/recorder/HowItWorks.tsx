@@ -5,12 +5,23 @@ import { DemoVideo } from "./DemoVideo";
 
 const LINK = "font-semibold underline underline-offset-4";
 
+/** Each tool's icon is a 24-unit line drawing, in the same style as the recorder's source switches. */
 const COMPANION_TOOLS = [
-  { href: "/video-trimmer/", title: "Video trimmer", text: "Cut the start and end cleanly into an MP4." },
-  { href: "/video-compressor/", title: "Video compressor", text: "Pick an exact MB target for email or chat." },
-  { href: "/webm-to-mp4/", title: "WebM to MP4", text: "Batch convert WebM clips for iPhone and apps." },
-  { href: "/video-to-gif/", title: "Video to GIF", text: "Turn up to 30 seconds into a looping GIF." },
-  { href: "/webcam-recorder/", title: "Webcam recorder", text: "Check lighting and mic before recording." },
+  {
+    href: "/video-trimmer/",
+    title: "Video trimmer",
+    text: "Cut the start and end cleanly into an MP4.",
+    icon: "M6 9a3 3 0 100-6 3 3 0 000 6zM6 21a3 3 0 100-6 3 3 0 000 6zM8.2 7.8L20 18M8.2 16.2L20 6",
+  },
+  { href: "/video-compressor/", title: "Video compressor", text: "Pick an exact MB target for email or chat.", icon: "M6 3h8l4 4v14H6zM14 3v4h4M12 10v7M9 14l3 3 3-3" },
+  { href: "/webm-to-mp4/", title: "WebM to MP4", text: "Batch convert WebM clips for iPhone and apps.", icon: "M4 8h14l-4-4M20 16H6l4 4" },
+  {
+    href: "/video-to-gif/",
+    title: "Video to GIF",
+    text: "Turn up to 30 seconds into a looping GIF.",
+    icon: "M4 4h16v16H4zM8 4v16M16 4v16M4 8h4M4 12h4M4 16h4M16 8h4M16 12h4M16 16h4",
+  },
+  { href: "/webcam-recorder/", title: "Webcam recorder", text: "Check lighting and mic before recording.", icon: "M3 6h12v12H3zM15 11l6-4v10l-6-4z" },
 ];
 
 const STEPS = [
@@ -98,10 +109,26 @@ export function HowItWorks() {
           <p className="text-sm text-muted">All 5 companion tools run locally on your device</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {COMPANION_TOOLS.map(({ href, title, text }) => (
-            <a key={href} href={href} className="ui-card ui-card-hover block p-4">
-              <h3 className="text-[15.5px] font-bold text-ink">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
+          {COMPANION_TOOLS.map(({ href, title, text, icon }) => (
+            <a
+              key={href}
+              href={href}
+              className="group ui-card ui-card-hover flex h-full items-center gap-3 p-4 sm:flex-col sm:items-stretch sm:gap-0"
+            >
+              <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-lg bg-fern-soft text-fern sm:mb-3">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="size-5">
+                  <path d={icon} />
+                </svg>
+              </span>
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <h3 className="text-[15.5px] font-bold text-ink">{title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-muted">{text}</p>
+              </div>
+              {/* Says it can be opened without needing a hover, which touch screens don't have. */}
+              <span aria-hidden="true" className="flex shrink-0 items-center gap-1 text-sm font-bold text-fern group-hover:text-fern-deep sm:mt-auto sm:pt-3">
+                <span className="max-sm:hidden">Open</span>
+                <span className="text-lg transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 sm:text-sm">→</span>
+              </span>
             </a>
           ))}
         </div>
