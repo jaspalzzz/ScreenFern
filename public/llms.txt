@@ -1,6 +1,6 @@
 # ScreenFern
 
-> Free, privacy-first screen recorder and video tool suite that runs 100% locally in your web browser. No sign-up, no watermark, and no video uploads — recordings are saved incrementally to private browser storage so they can usually be recovered if the browser closes.
+> Free, privacy-first screen recorder and video tool suite that runs locally in your web browser. No sign-up, no watermark, and no video uploads — recordings are saved incrementally to private browser storage so they can usually be recovered if the browser closes.
 
 ## Core Tools
 

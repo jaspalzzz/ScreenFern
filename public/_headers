@@ -1,0 +1,11 @@
+# Cloudflare Pages security headers, applied to every page and file.
+# No Cross-Origin-Opener-Policy or Cross-Origin-Embedder-Policy: they break ads (CLAUDE.md rule 5).
+# No script-src in the Content-Security-Policy: Next.js inlines its scripts, and approved ad code will need to load.
+# Camera, microphone and screen capture are left at the browser default (this site only), which the recorders need.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'
+  Permissions-Policy: geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=()
+  Strict-Transport-Security: max-age=31536000
